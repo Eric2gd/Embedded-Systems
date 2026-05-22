@@ -1,0 +1,7 @@
+../Core/Src/keypadc.c:13:6:keypad_initialisation	1
+../Core/Src/keypadc.c:72:6:row1on	1
+../Core/Src/keypadc.c:79:6:row2on	1
+../Core/Src/keypadc.c:87:6:row3on	1
+../Core/Src/keypadc.c:95:6:row4on	1
+../Core/Src/keypadc.c:104:9:read_columns	5
+../Core/Src/keypadc.c:115:6:check_keypad	17

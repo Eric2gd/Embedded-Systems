@@ -1,0 +1,8 @@
+../Drivers/CMSIS/Include/core_cm0.h:623:22:__NVIC_EnableIRQ	2
+../Drivers/CMSIS/Include/core_cm0.h:730:22:__NVIC_SetPriority	2
+../Core/Src/main.c:199:5:main	1
+../Core/Src/main.c:251:6:EXTI4_15_IRQHandler	1
+../Core/Src/main.c:269:6:delay	3
+../Core/Src/main.c:278:6:setup_sleep_mode	1
+../Core/Src/main.c:290:6:setup_standby_sleep	1
+../Core/Src/main.c:301:6:setup_stop_mode	1

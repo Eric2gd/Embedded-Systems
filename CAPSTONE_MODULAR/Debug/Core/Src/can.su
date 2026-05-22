@@ -1,0 +1,6 @@
+../Drivers/CMSIS/Include/core_cm4.h:1684:22:__NVIC_EnableIRQ	16	static,ignoring_inline_asm
+../Drivers/CMSIS/Include/core_cm4.h:1814:22:__NVIC_SetPriority	16	static
+../Core/Src/can.c:9:6:CAN_Init	8	static
+../Core/Src/can.c:70:6:CAN_Transmit	32	static
+../Core/Src/can.c:91:9:CAN_Receive	16	static
+../Core/Src/can.c:99:6:CAN1_RX0_IRQHandler	24	static

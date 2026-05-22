@@ -1,0 +1,10 @@
+19:54:49 **** Build of configuration Debug for project DAC ****
+make -j20 all 
+arm-none-eabi-size  DAC.elf 
+   text	   data	    bss	    dec	    hex	filename
+   9692	      4	   1972	  11668	   2d94	DAC.elf
+Finished building: default.size.stdout
+ 
+
+19:54:49 Build Finished. 0 errors, 0 warnings. (took 248ms)
+

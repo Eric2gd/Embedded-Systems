@@ -1,0 +1,493 @@
+#include <stdint.h>
+
+/* ═══════════════════════════════════════════════════════════
+ * Base addresses
+ * ═══════════════════════════════════════════════════════════ */
+#define PERIPH_BASE     0x40000000UL
+#define APB1_BASE       (PERIPH_BASE + 0x00000000UL)
+#define APB2_BASE       (PERIPH_BASE + 0x00010000UL)
+#define AHB1_BASE       (PERIPH_BASE + 0x00020000UL)
+
+#define RCC_BASE        (AHB1_BASE + 0x3800UL)
+#define GPIOA_BASE      (AHB1_BASE + 0x0000UL)
+#define GPIOB_BASE      (AHB1_BASE + 0x0400UL)
+#define CAN1_BASE       (APB1_BASE + 0x6400UL)
+#define TIM3_BASE       (APB1_BASE + 0x0400UL)
+
+/* ═══════════════════════════════════════════════════════════
+ * Register structs
+ * ═══════════════════════════════════════════════════════════ */
+typedef struct {
+    volatile uint32_t CR;
+    volatile uint32_t PLLCFGR;
+    volatile uint32_t CFGR;
+    volatile uint32_t CIR;
+    volatile uint32_t AHB1RSTR;
+    volatile uint32_t AHB2RSTR;
+    volatile uint32_t AHB3RSTR;
+    uint32_t          RESERVED0;
+    volatile uint32_t APB1RSTR;
+    volatile uint32_t APB2RSTR;
+    uint32_t          RESERVED1[2];
+    volatile uint32_t AHB1ENR;
+    volatile uint32_t AHB2ENR;
+    volatile uint32_t AHB3ENR;
+    uint32_t          RESERVED2;
+    volatile uint32_t APB1ENR;
+    volatile uint32_t APB2ENR;
+} RCC_t;
+
+typedef struct {
+    volatile uint32_t MODER;
+    volatile uint32_t OTYPER;
+    volatile uint32_t OSPEEDR;
+    volatile uint32_t PUPDR;
+    volatile uint32_t IDR;
+    volatile uint32_t ODR;
+    volatile uint32_t BSRR;
+    volatile uint32_t LCKR;
+    volatile uint32_t AFR[2];
+} GPIO_t;
+
+typedef struct {
+    volatile uint32_t CR1;
+    volatile uint32_t CR2;
+    volatile uint32_t SMCR;
+    volatile uint32_t DIER;
+    volatile uint32_t SR;
+    volatile uint32_t EGR;
+    volatile uint32_t CCMR1;
+    volatile uint32_t CCMR2;
+    volatile uint32_t CCER;
+    volatile uint32_t CNT;
+    volatile uint32_t PSC;
+    volatile uint32_t ARR;
+    uint32_t          RESERVED;
+    volatile uint32_t CCR1;
+    volatile uint32_t CCR2;
+    volatile uint32_t CCR3;
+    volatile uint32_t CCR4;
+} TIM_t;
+
+typedef struct {
+    volatile uint32_t MCR;
+    volatile uint32_t MSR;
+    volatile uint32_t TSR;
+    volatile uint32_t RF0R;
+    volatile uint32_t RF1R;
+    volatile uint32_t IER;
+    volatile uint32_t ESR;
+    volatile uint32_t BTR;
+    uint32_t          RESERVED[88];
+    struct {
+        volatile uint32_t TIR;
+        volatile uint32_t TDTR;
+        volatile uint32_t TDLR;
+        volatile uint32_t TDHR;
+    } TxMailbox[3];
+    struct {
+        volatile uint32_t RIR;
+        volatile uint32_t RDTR;
+        volatile uint32_t RDLR;
+        volatile uint32_t RDHR;
+    } RxFIFO[2];
+    uint32_t          RESERVED2[12];
+    volatile uint32_t FMR;
+    volatile uint32_t FM1R;
+    uint32_t          RESERVED3;
+    volatile uint32_t FS1R;
+    uint32_t          RESERVED4;
+    volatile uint32_t FFA1R;
+    uint32_t          RESERVED5;
+    volatile uint32_t FA1R;
+    uint32_t          RESERVED6[8];
+    struct {
+        volatile uint32_t FR1;
+        volatile uint32_t FR2;
+    } FilterBank[28];
+} CAN_t;
+
+/* ═══════════════════════════════════════════════════════════
+ * Peripheral pointers
+ * ═══════════════════════════════════════════════════════════ */
+#define RCC     ((RCC_t  *) RCC_BASE)
+#define GPIOA   ((GPIO_t *) GPIOA_BASE)
+#define GPIOB   ((GPIO_t *) GPIOB_BASE)
+#define CAN1    ((CAN_t  *) CAN1_BASE)
+#define TIM3    ((TIM_t  *) TIM3_BASE)
+
+/* ═══════════════════════════════════════════════════════════
+ * Bit definitions
+ * ═══════════════════════════════════════════════════════════ */
+#define RCC_AHB1ENR_GPIOAEN   (1UL << 0)
+#define RCC_AHB1ENR_GPIOBEN   (1UL << 1)
+#define RCC_APB1ENR_TIM3EN    (1UL << 1)
+#define RCC_APB1ENR_CAN1EN    (1UL << 25)
+
+#define CAN_MCR_INRQ          (1UL << 0)
+#define CAN_MCR_SLEEP         (1UL << 1)
+#define CAN_MSR_INAK          (1UL << 0)
+#define CAN_MSR_SLAK          (1UL << 1)
+#define CAN_RF0R_FMP0_MASK    (3UL << 0)
+#define CAN_RF0R_RFOM0        (1UL << 5)
+#define CAN_RIR_IDE           (1UL << 2)
+#define CAN_FMR_FINIT         (1UL << 0)
+
+/* ═══════════════════════════════════════════════════════════
+ * PI Controller + EMA config
+ * ═══════════════════════════════════════════════════════════ */
+#define EMA_ALPHA            0.3f
+#define SPEED_THRESHOLD_ON   70.0f
+#define SPEED_THRESHOLD_OFF  65.0f
+#define KP                   0.0005f
+#define KI                   0.003f
+#define PWM_MAX              999UL    /* ARR value = 100% duty */
+
+/* ═══════════════════════════════════════════════════════════
+ * Global state
+ * ═══════════════════════════════════════════════════════════ */
+typedef enum { RETRACTED, DEPLOYED } DeployState;
+static DeployState deploy_state = RETRACTED;
+static float ema_speed    = 0.0f;
+static float pi_integral  = 0.0f;
+static float pi_output    = 0.0f;
+
+/* ═══════════════════════════════════════════════════════════
+ * Delay
+ * ═══════════════════════════════════════════════════════════ */
+static void delay_ms(uint32_t ms)
+{
+    volatile uint32_t count = ms * 4000UL;
+    while (count--);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * LED on PA6 — shows deployment state
+ * Slow blink = RETRACTED
+ * Fast blink = DEPLOYED
+ * ═══════════════════════════════════════════════════════════ */
+static void LED_Init(void)
+{
+    RCC->AHB1ENR  |= RCC_AHB1ENR_GPIOAEN;
+    (void)RCC->AHB1ENR;
+    GPIOA->MODER   &= ~(3UL << 12);
+    GPIOA->MODER   |=  (1UL << 12);
+    GPIOA->OTYPER  &= ~(1UL << 6);
+    GPIOA->OSPEEDR &= ~(3UL << 12);
+    GPIOA->PUPDR   &= ~(3UL << 12);
+}
+
+static void LED_On(void)     { GPIOA->BSRR =  (1UL << 6);      }
+static void LED_Off(void)    { GPIOA->BSRR =  (1UL << (6+16)); }
+static void LED_Toggle(void) { GPIOA->ODR  ^= (1UL << 6);      }
+
+/* ═══════════════════════════════════════════════════════════
+ * PWM on PA7 — TIM3 Channel 2
+ *
+ * Represents motor speed/deployment level
+ * PWM frequency = 16MHz / (PSC+1) / (ARR+1)
+ *               = 16MHz / 16 / 1000 = 1 kHz
+ *
+ * Duty cycle 0-100% maps to CCR2 = 0-999
+ *
+ * Connect LED + 330Ω resistor to PA7 to see PWM brightness
+ * Full brightness = DEPLOYED at speed
+ * Off             = RETRACTED
+ * ═══════════════════════════════════════════════════════════ */
+static void PWM_Init(void)
+{
+    /* Enable clocks */
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM3EN;
+    (void)RCC->APB1ENR;
+
+    /* PA7 = TIM3_CH2 (AF2) */
+    GPIOA->MODER   &= ~(3UL << 14);
+    GPIOA->MODER   |=  (2UL << 14);   /* alternate function */
+    GPIOA->OTYPER  &= ~(1UL << 7);    /* push-pull */
+    GPIOA->OSPEEDR |=  (3UL << 14);   /* high speed */
+    GPIOA->PUPDR   &= ~(3UL << 14);   /* no pull */
+    GPIOA->AFR[0]  &= ~(0xFUL << 28);
+    GPIOA->AFR[0]  |=  (2UL   << 28); /* AF2 = TIM3 */
+
+    /* TIM3 setup */
+    TIM3->PSC  = 15;          /* prescaler: 16MHz/16 = 1MHz  */
+    TIM3->ARR  = PWM_MAX;     /* auto reload: 1MHz/1000=1kHz */
+    TIM3->CCR2 = 0;           /* start at 0% duty cycle      */
+
+    /* PWM mode 1 on CH2
+     * CCMR1 bits[14:12] = 110 (PWM mode 1)
+     * bit[11] = 1 (preload enable)                          */
+    TIM3->CCMR1 &= ~(0xFFUL << 8);
+    TIM3->CCMR1 |=  (0x68UL << 8);   /* OC2M=110, OC2PE=1  */
+
+    /* Enable CH2 output (CCER bit 4) */
+    TIM3->CCER |= (1UL << 4);
+
+    /* Enable timer */
+    TIM3->CR1 |= (1UL << 0);
+}
+
+/* Set PWM duty cycle 0-100 */
+static void PWM_SetDuty(uint8_t percent)
+{
+    if (percent > 100) percent = 100;
+    TIM3->CCR2 = (PWM_MAX * percent) / 100UL;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN1 init — 250kbps
+ * PB8 = CAN1_RX (AF9)
+ * PB9 = CAN1_TX (AF9)
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Init(void)
+{
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+    RCC->APB1ENR |= RCC_APB1ENR_CAN1EN;
+    (void)RCC->APB1ENR;
+
+    /* PB8 = CAN1_RX, PB9 = CAN1_TX → AF9 */
+    GPIOB->MODER  &= ~((3UL << 16) | (3UL << 18));
+    GPIOB->MODER  |=  ((2UL << 16) | (2UL << 18));
+    GPIOB->AFR[1] &= ~((0xFUL << 0) | (0xFUL << 4));
+    GPIOB->AFR[1] |=  ((9UL   << 0) | (9UL   << 4));
+
+    /* Exit sleep */
+    CAN1->MCR &= ~CAN_MCR_SLEEP;
+    while (CAN1->MSR & CAN_MSR_SLAK);
+
+    /* Enter init mode */
+    CAN1->MCR |= CAN_MCR_INRQ;
+    while (!(CAN1->MSR & CAN_MSR_INAK));
+
+    /* BTR: 250kbps @ 16MHz
+     * Prescaler=4, BS1=13TQ, BS2=2TQ, SJW=1TQ */
+    CAN1->BTR = (0UL  << 24) |
+                (1UL  << 20) |
+                (12UL << 16) |
+                (3UL  <<  0);
+
+    /* Leave init mode */
+    CAN1->MCR &= ~CAN_MCR_INRQ;
+    while (CAN1->MSR & CAN_MSR_INAK);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN filter — accept all into FIFO0
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Filter_Config(void)
+{
+    CAN1->FMR  |=  CAN_FMR_FINIT;
+    CAN1->FA1R &= ~(1UL << 0);
+    CAN1->FS1R |=  (1UL << 0);
+    CAN1->FM1R &= ~(1UL << 0);
+    CAN1->FFA1R &= ~(1UL << 0);
+    CAN1->FilterBank[0].FR1 = 0x00000000UL;
+    CAN1->FilterBank[0].FR2 = 0x00000000UL;
+    CAN1->FA1R |=  (1UL << 0);
+    CAN1->FMR  &= ~CAN_FMR_FINIT;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN transmit
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Transmit(uint32_t ext_id, uint8_t *data, uint8_t len)
+{
+    uint32_t timeout = 100000UL;
+    while (!(CAN1->TSR & (1UL << 26)) && timeout--);
+    if (timeout == 0) return;
+
+    CAN1->TxMailbox[0].TIR  = (ext_id << 3) | (1UL << 2);
+    CAN1->TxMailbox[0].TDTR = len & 0x0F;
+    CAN1->TxMailbox[0].TDLR = ((uint32_t)data[3] << 24) |
+                               ((uint32_t)data[2] << 16) |
+                               ((uint32_t)data[1] <<  8) |
+                               ((uint32_t)data[0] <<  0);
+    CAN1->TxMailbox[0].TDHR = ((uint32_t)data[7] << 24) |
+                               ((uint32_t)data[6] << 16) |
+                               ((uint32_t)data[5] <<  8) |
+                               ((uint32_t)data[4] <<  0);
+    CAN1->TxMailbox[0].TIR |= (1UL << 0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * J1939 helpers
+ * ═══════════════════════════════════════════════════════════ */
+static uint32_t extract_pgn(uint32_t ext_id)
+{
+    return (ext_id >> 8) & 0x3FFFFUL;
+}
+
+static float decode_speed(uint8_t *data)
+{
+    uint16_t raw = ((uint16_t)data[3] << 8) | data[2];
+    return (float)raw * 0.00390625f;
+}
+
+static float ema_filter(float sample)
+{
+    ema_speed = EMA_ALPHA * sample + (1.0f - EMA_ALPHA) * ema_speed;
+    return ema_speed;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * PI Controller
+ *
+ * Error    = filtered_speed - threshold
+ * Output   = Kp*error + Ki*integral
+ * Output   clamped 0-100 (maps directly to PWM %)
+ * Anti-windup: clamp integral when output saturates
+ * ═══════════════════════════════════════════════════════════ */
+static float PI_Update(float speed)
+{
+    float setpoint = (deploy_state == DEPLOYED) ?
+                      SPEED_THRESHOLD_ON : SPEED_THRESHOLD_OFF;
+
+    float error     = speed - setpoint;
+    pi_integral    += error;
+
+    /* Anti-windup — clamp integral */
+    if (pi_integral >  10000.0f) pi_integral =  10000.0f;
+    if (pi_integral < -10000.0f) pi_integral = -10000.0f;
+
+    float output = KP * error + KI * pi_integral;
+
+    /* Clamp output 0-100% */
+    if (output > 100.0f) output = 100.0f;
+    if (output <   0.0f) output =   0.0f;
+
+    return output;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * Deployment state machine with PI + PWM
+ * ═══════════════════════════════════════════════════════════ */
+static void update_deployment(float speed)
+{
+    switch (deploy_state)
+    {
+        case RETRACTED:
+            if (speed >= SPEED_THRESHOLD_ON)
+            {
+                deploy_state = DEPLOYED;
+                pi_integral  = 0.0f;  /* reset integral on state change */
+
+                /* Notify SavvyCAN — deployed */
+                uint8_t tx[8] = {0x01,0xDE,0xAD,0x00,
+                                 0x00,0x00,0x00,0x00};
+                CAN1_Transmit(0x18DEAD01UL, tx, 8);
+            }
+            else
+            {
+                /* Not deployed — motor off */
+                PWM_SetDuty(0);
+            }
+            break;
+
+        case DEPLOYED:
+            if (speed < SPEED_THRESHOLD_OFF)
+            {
+                deploy_state = RETRACTED;
+                pi_integral  = 0.0f;
+                PWM_SetDuty(0);
+
+                /* Notify SavvyCAN — retracted */
+                uint8_t tx[8] = {0x00,0xDE,0xAD,0x00,
+                                 0x00,0x00,0x00,0x00};
+                CAN1_Transmit(0x18DEAD00UL, tx, 8);
+            }
+            else
+            {
+                /* Update PI and set PWM */
+                pi_output = PI_Update(speed);
+                PWM_SetDuty((uint8_t)pi_output);
+
+                /* Send status back to SavvyCAN
+                 * ID: 0x18AABBCC
+                 * Byte 0: state
+                 * Bytes 1-2: speed x10 as uint16
+                 * Byte 3: PWM duty %                    */
+                uint8_t reply[8] = {0};
+                reply[0] = 0x01;
+                uint16_t spd10 = (uint16_t)(speed * 10.0f);
+                reply[1] = (spd10 >> 0) & 0xFF;
+                reply[2] = (spd10 >> 8) & 0xFF;
+                reply[3] = (uint8_t)pi_output;
+                reply[4] = 0xBE;
+                reply[5] = 0xEF;
+                reply[6] = 0x00;
+                reply[7] = 0x00;
+                CAN1_Transmit(0x18AABBCCUL, reply, 8);
+            }
+            break;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * Main
+ * ═══════════════════════════════════════════════════════════ */
+int main(void)
+{
+    LED_Init();
+    PWM_Init();
+    CAN1_Init();
+    CAN1_Filter_Config();
+
+    /* 3 quick blinks = code started */
+    for (int i = 0; i < 3; i++) {
+        LED_On();  delay_ms(150);
+        LED_Off(); delay_ms(150);
+    }
+
+    /* Heartbeat to SavvyCAN */
+    uint8_t hb[8] = {0xAA,0xBB,0xCC,0xDD,0x00,0x00,0x00,0x00};
+    CAN1_Transmit(0x1FFFFFFFUL, hb, 8);
+
+    while (1)
+    {
+        /* ── CAN receive ─────────────────────────────────── */
+        if (CAN1->RF0R & CAN_RF0R_FMP0_MASK)
+        {
+            uint32_t rir  = CAN1->RxFIFO[0].RIR;
+            uint32_t rdlr = CAN1->RxFIFO[0].RDLR;
+            uint32_t rdhr = CAN1->RxFIFO[0].RDHR;
+            CAN1->RF0R   |= CAN_RF0R_RFOM0;
+
+            if (rir & CAN_RIR_IDE)
+            {
+                uint32_t ext_id = rir >> 3;
+                uint32_t pgn    = extract_pgn(ext_id);
+
+                uint8_t data[8];
+                data[0] = (rdlr >>  0) & 0xFF;
+                data[1] = (rdlr >>  8) & 0xFF;
+                data[2] = (rdlr >> 16) & 0xFF;
+                data[3] = (rdlr >> 24) & 0xFF;
+                data[4] = (rdhr >>  0) & 0xFF;
+                data[5] = (rdhr >>  8) & 0xFF;
+                data[6] = (rdhr >> 16) & 0xFF;
+                data[7] = (rdhr >> 24) & 0xFF;
+
+                LED_Toggle();  /* toggle on every frame */
+
+                if (pgn == 0xFEFBUL)
+                {
+                    float raw      = decode_speed(data);
+                    float filtered = ema_filter(raw);
+                    update_deployment(filtered);
+                }
+            }
+        }
+
+        /* ── LED blink pattern ───────────────────────────── */
+        if (deploy_state == DEPLOYED) {
+            LED_On();  delay_ms(100);
+            LED_Off(); delay_ms(100);
+        } else {
+            LED_On();  delay_ms(500);
+            LED_Off(); delay_ms(500);
+        }
+    }
+
+    return 0;
+}

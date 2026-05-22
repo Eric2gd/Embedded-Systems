@@ -1,0 +1,69 @@
+#include "main.h"
+
+void delay(uint32_t n) {
+    for (uint32_t i = 0; i < n * 64000; i++) {
+        __NOP();
+    }
+}
+
+void main_pattern(void) {
+    GPIOA->BSRR = (1U << 5);
+    delay(15);
+
+    GPIOA->BSRR = (1U << (5 + 16));
+    delay(5);
+}
+
+void input_A(void) {
+    for (int i = 0; i < 3; i++) {
+        GPIOA->BSRR = (1U << 5);
+        delay(3);
+
+        GPIOA->BSRR = (1U << (5 + 16));
+        delay(3);
+    }
+}
+
+void external(void) {
+	for(int i = 0; i<2; i++){
+		GPIOC->BSRR = (1U << 7);
+		delay(2);
+		GPIOC->BSRR = (1U << (7 + 16));
+	}
+	GPIOC->BSRR = (1U << (7 + 16));
+}
+
+void GPIO_setup(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOCEN;
+
+    GPIOA->MODER &= ~(3U << (5 * 2));
+    GPIOA->MODER |=  (1U << (5 * 2));
+
+    GPIOC->MODER &= ~(3U << (7 * 2));
+    GPIOC->MODER |=  (1U << (7 * 2));
+
+    GPIOC->MODER &= ~(3U << (13 * 2));
+
+    GPIOC->MODER &= ~(3U << (0 * 2));
+    GPIOC->PUPDR &= ~(3U << (0 * 2));
+    GPIOC->PUPDR |=  (2U << (0 * 2));
+}
+
+int main(void) {
+    GPIO_setup();
+
+    while (1) {
+        uint8_t button_A = ((GPIOC->IDR & (1U << 13)) == 0);
+        uint8_t button_B = (GPIOA->IDR & (1U << 0)) ? 1 : 0;
+
+        if (button_A) {
+            input_A();
+        } else {
+            main_pattern();
+        }
+
+        if (button_B) {
+            external();
+        }
+    }
+}

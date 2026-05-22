@@ -1,0 +1,10 @@
+19:54:50 **** Build of configuration Debug for project Final_Project_RTOS ****
+make -j20 all 
+arm-none-eabi-size  Final_Project_RTOS.elf 
+   text	   data	    bss	    dec	    hex	filename
+  17524	     92	   8476	  26092	   65ec	Final_Project_RTOS.elf
+Finished building: default.size.stdout
+ 
+
+19:54:50 Build Finished. 0 errors, 0 warnings. (took 304ms)
+

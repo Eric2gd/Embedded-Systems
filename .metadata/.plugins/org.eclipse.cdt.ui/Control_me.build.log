@@ -1,0 +1,10 @@
+19:54:49 **** Build of configuration Debug for project Control_me ****
+make -j20 all 
+arm-none-eabi-size  Control_me.elf 
+   text	   data	    bss	    dec	    hex	filename
+   4192	      4	   1572	   5768	   1688	Control_me.elf
+Finished building: default.size.stdout
+ 
+
+19:54:49 Build Finished. 0 errors, 0 warnings. (took 254ms)
+

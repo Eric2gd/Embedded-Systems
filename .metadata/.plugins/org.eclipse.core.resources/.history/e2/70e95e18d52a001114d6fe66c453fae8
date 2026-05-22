@@ -1,0 +1,46 @@
+/* ================================================================
+ * system_init.c - System clock configuration (register level)
+ * Target: STM32F407 - Configure to 168 MHz using HSE and PLL
+ * ================================================================ */
+
+#include "stm32f407xx.h"
+#include "system_init.h"
+
+void SystemClock_Config(void) {
+    /* Enable HSE (8 MHz external oscillator) */
+    RCC->CR |= RCC_CR_HSEON;
+    while (!(RCC->CR & RCC_CR_HSERDY));  // Wait for HSE ready
+
+    /* Enable power interface clock */
+    RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+
+    /* Set voltage scale to 1 for maximum frequency */
+    PWR->CR |= PWR_CR_VOS;
+
+    /* Configure Flash latency (5 wait states for 168 MHz) */
+    FLASH->ACR = FLASH_ACR_ICEN | FLASH_ACR_DCEN | FLASH_ACR_PRFTEN | FLASH_ACR_LATENCY_5WS;
+
+    /* Configure PLL: HSE * (N/M) / P = 8 * (336/8) / 2 = 168 MHz */
+    RCC->PLLCFGR = 0;
+    RCC->PLLCFGR |= (8 << 0);         // PLLM = 8
+    RCC->PLLCFGR |= (336 << 6);       // PLLN = 336
+    RCC->PLLCFGR |= (0 << 16);        // PLLP = 2 (00)
+    RCC->PLLCFGR |= RCC_PLLCFGR_PLLSRC_HSE;  // HSE as PLL source
+    RCC->PLLCFGR |= (7 << 24);        // PLLQ = 7 (for USB, not used here)
+
+    /* Enable PLL */
+    RCC->CR |= RCC_CR_PLLON;
+    while (!(RCC->CR & RCC_CR_PLLRDY));  // Wait for PLL ready
+
+    /* Configure bus prescalers */
+    RCC->CFGR |= RCC_CFGR_HPRE_DIV1;   // AHB prescaler = 1 (168 MHz)
+    RCC->CFGR |= RCC_CFGR_PPRE1_DIV4;  // APB1 prescaler = 4 (42 MHz)
+    RCC->CFGR |= RCC_CFGR_PPRE2_DIV2;  // APB2 prescaler = 2 (84 MHz)
+
+    /* Select PLL as system clock */
+    RCC->CFGR |= RCC_CFGR_SW_PLL;
+    while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);  // Wait for switch
+
+    /* Disable HSI to save power */
+    RCC->CR &= ~RCC_CR_HSION;
+}

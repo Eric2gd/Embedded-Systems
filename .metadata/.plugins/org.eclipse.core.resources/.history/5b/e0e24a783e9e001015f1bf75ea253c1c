@@ -1,0 +1,32 @@
+#include "main.h"
+
+void delay(int n){
+	for (int i = 0; i<n; i++){
+		for(int j=0; j<64000; j++){
+			asm("nop"); // Tells system it is a low operation
+		}
+	}
+}
+
+
+int main(){
+
+	RCC->AHBENR |= (RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN | RCC_AHBENR_GPIOCEN);
+
+	GPIOA -> MODER |= (1UL<<18);
+	GPIOA -> MODER &= ~(1<<19);
+
+	GPIOC -> MODER |= (1UL<<14);
+	GPIOC -> MODER &= ~(1<<15);
+
+	while (1) {
+		GPIOA -> BSRR |= (1<<9);
+		GPIOC -> BSRR |= (1<<23);
+		delay(5);
+		GPIOA -> BSRR |= (1<<25);
+		GPIOC -> BSRR |= (1<<7);
+		delay(5);
+	}
+}
+
+

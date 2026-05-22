@@ -1,0 +1,2 @@
+../Core/Src/heartbeat.c:3:6:Heartbeat_Init	8	static
+../Core/Src/heartbeat.c:12:6:Heartbeat_DoBeat	8	static

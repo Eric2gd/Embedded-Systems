@@ -1,0 +1,10 @@
+19:54:57 **** Build of configuration Debug for project lab_01 ****
+make -j20 all 
+arm-none-eabi-size  lab_01.elf 
+   text	   data	    bss	    dec	    hex	filename
+   2060	     12	   1572	   3644	    e3c	lab_01.elf
+Finished building: default.size.stdout
+ 
+
+19:54:57 Build Finished. 0 errors, 0 warnings. (took 201ms)
+

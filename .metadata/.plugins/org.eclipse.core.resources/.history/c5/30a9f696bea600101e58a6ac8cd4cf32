@@ -1,0 +1,228 @@
+/**
+ * LCD Pin Connections
+ * PA0 - RS
+ * PA1 - E
+ * PC0 - D0
+ * PC1 - D1
+ * PA4 - D2
+ * PC7 - D3
+ * PA5 - D4
+ * PA6 - D5
+ * PA7 - D6
+ * PA8 - D7
+ * R/W pin - GND
+ *
+ * Keypad pins:
+ * R1 -> PA9
+ * R2 -> PA10
+ * R3 -> PB3
+ * R4 -> PB4
+ * C1 -> PB5
+ * C2 -> PB10
+ * C3 -> PB6
+ * C4 -> PB8
+ */
+
+#include "lcd.h"
+#include "stm32f0xx.h"
+
+// ================= LCD PIN DEFINITIONS ===================
+#define LCD_D0_PORT GPIOC
+#define LCD_D0_PIN  0
+#define LCD_D1_PORT GPIOC
+#define LCD_D1_PIN  1
+#define LCD_D2_PORT GPIOA
+#define LCD_D2_PIN  4
+#define LCD_D3_PORT GPIOC
+#define LCD_D3_PIN  7
+#define LCD_D4_PORT GPIOA
+#define LCD_D4_PIN  5
+#define LCD_D5_PORT GPIOA
+#define LCD_D5_PIN  6
+#define LCD_D6_PORT GPIOA
+#define LCD_D6_PIN  7
+#define LCD_D7_PORT GPIOA
+#define LCD_D7_PIN  8
+
+#define LCD_RS_PORT GPIOA
+#define LCD_RS_PIN  0
+#define LCD_E_PORT  GPIOA
+#define LCD_E_PIN   1
+
+#define MASK(x) (1UL << (x))
+
+// ================= KEYPAD PIN DEFINITIONS =================
+#define ROW1_PORT GPIOA
+#define ROW1_PIN  9
+#define ROW2_PORT GPIOA
+#define ROW2_PIN 10
+#define ROW3_PORT GPIOB
+#define ROW3_PIN  3
+#define ROW4_PORT GPIOB
+#define ROW4_PIN  4
+
+#define COL1_PORT GPIOB
+#define COL1_PIN  5
+#define COL2_PORT GPIOB
+#define COL2_PIN 10
+#define COL3_PORT GPIOB
+#define COL3_PIN  6
+#define COL4_PORT GPIOB
+#define COL4_PIN  8
+
+// ================== DELAY ===================
+static void delay_ms(int t_ms){
+    for (int i=0; i<t_ms; i++)
+        for (int j=0; j<1600; j++);
+}
+
+// ================= LOW-LEVEL LCD WRITES ==================
+static void lcd_write_D0_D7(unsigned char data){
+    (data & 0x01) ? (LCD_D0_PORT->ODR |= MASK(LCD_D0_PIN)) : (LCD_D0_PORT->ODR &= ~MASK(LCD_D0_PIN));
+    (data & 0x02) ? (LCD_D1_PORT->ODR |= MASK(LCD_D1_PIN)) : (LCD_D1_PORT->ODR &= ~MASK(LCD_D1_PIN));
+    (data & 0x04) ? (LCD_D2_PORT->ODR |= MASK(LCD_D2_PIN)) : (LCD_D2_PORT->ODR &= ~MASK(LCD_D2_PIN));
+    (data & 0x08) ? (LCD_D3_PORT->ODR |= MASK(LCD_D3_PIN)) : (LCD_D3_PORT->ODR &= ~MASK(LCD_D3_PIN));
+    (data & 0x10) ? (LCD_D4_PORT->ODR |= MASK(LCD_D4_PIN)) : (LCD_D4_PORT->ODR &= ~MASK(LCD_D4_PIN));
+    (data & 0x20) ? (LCD_D5_PORT->ODR |= MASK(LCD_D5_PIN)) : (LCD_D5_PORT->ODR &= ~MASK(LCD_D5_PIN));
+    (data & 0x40) ? (LCD_D6_PORT->ODR |= MASK(LCD_D6_PIN)) : (LCD_D6_PORT->ODR &= ~MASK(LCD_D6_PIN));
+    (data & 0x80) ? (LCD_D7_PORT->ODR |= MASK(LCD_D7_PIN)) : (LCD_D7_PORT->ODR &= ~MASK(LCD_D7_PIN));
+}
+
+static void lcd_write_command(unsigned char command){
+    delay_ms(2);
+    LCD_RS_PORT->ODR &= ~MASK(LCD_RS_PIN); // RS low
+    LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+    lcd_write_D0_D7(command);
+    LCD_E_PORT->ODR |= MASK(LCD_E_PIN);    // E high
+    delay_ms(1);
+    LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+}
+
+static void lcd_write_char(unsigned char data){
+    delay_ms(2);
+    LCD_RS_PORT->ODR |= MASK(LCD_RS_PIN);  // RS high
+    LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+    lcd_write_D0_D7(data);
+    LCD_E_PORT->ODR |= MASK(LCD_E_PIN);    // E high
+    delay_ms(1);
+    LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+}
+
+// ================= LCD DRIVER API ===================
+void lcd_init(void){
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOCEN | RCC_AHBENR_GPIOBEN;
+
+    // Configure LCD pins as outputs
+    GPIOA->MODER &= ~((3UL<<(2*0))|(3UL<<(2*1))|(3UL<<(2*4))|(3UL<<(2*5))|(3UL<<(2*6))|(3UL<<(2*7))|(3UL<<(2*8)));
+    GPIOA->MODER |=  ((1UL<<(2*0))|(1UL<<(2*1))|(1UL<<(2*4))|(1UL<<(2*5))|(1UL<<(2*6))|(1UL<<(2*7))|(1UL<<(2*8)));
+
+    GPIOC->MODER &= ~((3UL<<(2*0))|(3UL<<(2*1))|(3UL<<(2*7)));
+    GPIOC->MODER |=  ((1UL<<(2*0))|(1UL<<(2*1))|(1UL<<(2*7)));
+
+    delay_ms(40);
+    lcd_write_command(EIGHT_BIT_DATA);
+    lcd_write_command(DISPLAYON_CURSOR_OFF);
+    lcd_write_command(CURSOR_INCREMENT_MODE);
+    lcd_write_command(CLEAR_MEMORY);
+    delay_ms(5);
+}
+
+void lcd_clear(void){
+    lcd_write_command(CLEAR_MEMORY);
+    delay_ms(5);
+    lcd_write_command(RESET_TO_HOME);
+}
+
+void lcd_gotoXY(unsigned char column, unsigned char row){
+    unsigned char address = (row == 0) ? (0x80 + column) : (0xC0 + column);
+    lcd_write_command(address);
+}
+
+void lcd_print_string(char *s){
+    while(*s) lcd_write_char(*s++);
+}
+
+// ================= KEYPAD DRIVER ===================
+static void keypad_init(void){
+    // Rows as outputs
+    ROW1_PORT->MODER &= ~(3UL<<(2*ROW1_PIN));
+    ROW1_PORT->MODER |=  (1UL<<(2*ROW1_PIN));
+
+    ROW2_PORT->MODER &= ~(3UL<<(2*ROW2_PIN));
+    ROW2_PORT->MODER |=  (1UL<<(2*ROW2_PIN));
+
+    ROW3_PORT->MODER &= ~(3UL<<(2*ROW3_PIN));
+    ROW3_PORT->MODER |=  (1UL<<(2*ROW3_PIN));
+
+    ROW4_PORT->MODER &= ~(3UL<<(2*ROW4_PIN));
+    ROW4_PORT->MODER |=  (1UL<<(2*ROW4_PIN));
+
+    // Columns as inputs with pull-ups
+    COL1_PORT->MODER &= ~(3UL<<(2*COL1_PIN));
+    COL2_PORT->MODER &= ~(3UL<<(2*COL2_PIN));
+    COL3_PORT->MODER &= ~(3UL<<(2*COL3_PIN));
+    COL4_PORT->MODER &= ~(3UL<<(2*COL4_PIN));
+
+    COL1_PORT->PUPDR &= ~(3UL<<(2*COL1_PIN));
+    COL2_PORT->PUPDR &= ~(3UL<<(2*COL2_PIN));
+    COL3_PORT->PUPDR &= ~(3UL<<(2*COL3_PIN));
+    COL4_PORT->PUPDR &= ~(3UL<<(2*COL4_PIN));
+
+    COL1_PORT->PUPDR |=  (1UL<<(2*COL1_PIN)); // pull-up
+    COL2_PORT->PUPDR |=  (1UL<<(2*COL2_PIN));
+    COL3_PORT->PUPDR |=  (1UL<<(2*COL3_PIN));
+    COL4_PORT->PUPDR |=  (1UL<<(2*COL4_PIN));
+}
+
+static char keymap[4][4] = {
+    {'1','2','3','A'},
+    {'4','5','6','B'},
+    {'7','8','9','C'},
+    {'*','0','#','D'}
+};
+
+char keypad_getkey(void){
+    for(int r=0; r<4; r++){
+        // drive all rows high first
+        ROW1_PORT->ODR |= MASK(ROW1_PIN);
+        ROW2_PORT->ODR |= MASK(ROW2_PIN);
+        ROW3_PORT->ODR |= MASK(ROW3_PIN);
+        ROW4_PORT->ODR |= MASK(ROW4_PIN);
+
+        // drive one row low
+        if(r==0) ROW1_PORT->ODR &= ~MASK(ROW1_PIN);
+        if(r==1) ROW2_PORT->ODR &= ~MASK(ROW2_PIN);
+        if(r==2) ROW3_PORT->ODR &= ~MASK(ROW3_PIN);
+        if(r==3) ROW4_PORT->ODR &= ~MASK(ROW4_PIN);
+
+        delay_ms(2);
+
+        // check each column
+        if(!(COL1_PORT->IDR & MASK(COL1_PIN))) {delay_ms(20); return keymap[r][0];}
+        if(!(COL2_PORT->IDR & MASK(COL2_PIN))) {delay_ms(20); return keymap[r][1];}
+        if(!(COL3_PORT->IDR & MASK(COL3_PIN))) {delay_ms(20); return keymap[r][2];}
+        if(!(COL4_PORT->IDR & MASK(COL4_PIN))) {delay_ms(20); return keymap[r][3];}
+    }
+    return 0; // no key
+}
+
+// ===================== MAIN ========================
+int main(void){
+    lcd_init();
+    keypad_init();
+
+    lcd_clear();
+    lcd_print_string("Keypad Ready");
+
+    while(1){
+        char k = keypad_getkey();
+        if(k){
+            lcd_clear();
+            lcd_print_string("Pressed:");
+            lcd_gotoXY(0,1);
+            char buf[2] = {k, '\0'};
+            lcd_print_string(buf);
+            delay_ms(300);
+        }
+    }
+}

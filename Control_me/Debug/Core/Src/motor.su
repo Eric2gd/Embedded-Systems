@@ -1,0 +1,7 @@
+../Core/Src/motor.c:11:13:configure_pin	16	static
+../Core/Src/motor.c:28:6:drive_setup	8	static
+../Core/Src/motor.c:58:6:drive_forward	8	static
+../Core/Src/motor.c:73:6:drive_reverse	8	static
+../Core/Src/motor.c:88:6:drive_stop	8	static
+../Core/Src/motor.c:103:6:drive_turn_left	8	static
+../Core/Src/motor.c:118:6:drive_turn_right	8	static

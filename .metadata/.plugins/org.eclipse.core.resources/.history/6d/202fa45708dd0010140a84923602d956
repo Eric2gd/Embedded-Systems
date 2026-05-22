@@ -1,0 +1,521 @@
+/* main.c */
+#include "stm32f0xx.h"
+#include "lcd.h"   // ADD THIS
+
+// FreeRTOS includes
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
+#include "timers.h"
+
+#include "ADC.h"
+#include "GPIO.h"
+#include "IWDG.h"  // ADD THIS
+#include "Power_Modes.h"
+#include "PWM.h"
+#include "UART.h"
+volatile uint8_t system_in_low_power = 0;
+
+// Task handles
+TaskHandle_t Handle_ADC_Reading = NULL;
+TaskHandle_t Handle_LED_Control = NULL;
+TaskHandle_t Handle_Heartbeat = NULL;
+TaskHandle_t Handle_UART_Status = NULL;
+TaskHandle_t Handle_Alarm = NULL;
+TaskHandle_t Handle_IWDG_Service = NULL;
+TaskHandle_t Handle_Power_Monitor = NULL;
+TaskHandle_t Handle_Display_Update = NULL;
+
+// Shared data (protected by critical sections)
+volatile uint16_t shared_avg_filtered = 0;
+volatile uint8_t shared_pwm_percent = 0;
+volatile uint8_t alarm_active = 0;
+//volatile uint8_t lcd_needs_reinit=0;
+
+
+// ================= LCD DISPLAY STATE =================
+typedef enum {
+    DISP_STARTUP,
+    DISP_NORMAL,
+    DISP_SLEEP,
+    DISP_STOP,
+    DISP_STANDBY,
+   // DISP_HEALTH
+} DisplayState_t;
+
+volatile DisplayState_t display_state = DISP_STARTUP;
+
+// Power mode control
+extern volatile uint8_t system_in_stop_mode;
+volatile uint8_t enter_stop_mode = 0;
+
+
+// ============ TASK DEFINITIONS ============
+/**
+ * @brief Task: Read ADC and update filters
+ * Period: 100ms
+ * Priority: High (3)
+ */
+void Task_ADC_Reading(void *pvParameters) {
+    UART_SendString("ADC task started\r\n");  // ADD THIS
+
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(100);  // 100ms
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    while(1) {
+        // Update all filters with current ADC readings
+        ADC_Update_Filters();
+
+        // Update shared variable (atomic on 32-bit systems, but good practice)
+        taskENTER_CRITICAL();
+        shared_avg_filtered = Average_smooth_ADC();
+        taskEXIT_CRITICAL();
+
+        // Wait for next cycle
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/**
+ * @brief Task: Control LED brightness based on filtered light level
+ * Period: 300ms (as per requirements)
+ * Priority: Normal (2)
+ */
+void Task_LED_Control(void *pvParameters) {
+    UART_SendString("LED task started\r\n");  // ADD THIS
+
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(300);  // 300ms
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    uint16_t avg_filt;
+    uint8_t pwm_percent;
+
+    while(1) {
+        // Read shared filtered average
+        taskENTER_CRITICAL();
+        avg_filt = shared_avg_filtered;
+        taskEXIT_CRITICAL();
+
+        // Map filtered average light level to PWM brightness
+        // Inverse mapping: darker → brighter LED
+        if(avg_filt < 300) {
+            pwm_percent = 100;  // Very dark - max brightness
+        } else if(avg_filt > 1000) {
+            pwm_percent = 0;    // Very bright - min brightness
+        } else {
+            // Linear mapping: 1000-300 → 0-100%
+            pwm_percent = 100 - ((avg_filt - 300) * 100 / 700);
+        }
+
+        // Update PWM
+        PWM_Set_LED_Brightness(pwm_percent);
+
+        // Update shared PWM value and alarm flag
+        taskENTER_CRITICAL();
+        shared_pwm_percent = pwm_percent;
+
+        // Set alarm based on light level
+        if(avg_filt < 300) {
+            alarm_active = 1;
+        } else {
+            alarm_active = 0;
+        }
+        taskEXIT_CRITICAL();
+
+        // Wait for next cycle (300ms as required)
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/**
+ * @brief Task: Generate heartbeat pattern (double beat every 2 seconds)
+ * Period: 2 seconds
+ * Priority: Low (1)
+ */
+void Task_Heartbeat(void *pvParameters) {
+    UART_SendString("Heartbeat task started\r\n");  // ADD THIS
+
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(2000);  // 2 seconds
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    while(1) {
+        // Double beat pattern: ON-OFF-ON-OFF
+        Heartbeat_On();
+        vTaskDelay(pdMS_TO_TICKS(100));  // 100ms ON
+
+        Heartbeat_Off();
+        vTaskDelay(pdMS_TO_TICKS(100));  // 100ms OFF
+
+        Heartbeat_On();
+        vTaskDelay(pdMS_TO_TICKS(100));  // 100ms ON
+
+        Heartbeat_Off();
+        vTaskDelay(pdMS_TO_TICKS(100));  // 100ms OFF
+
+        // Wait for rest of 2-second period
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/**
+ * @brief Task: Send UART status updates
+ * Period: 500ms
+ * Priority: Normal (2)
+ */
+void Task_UART_Status(void *pvParameters) {
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(500);
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    uint16_t ldr1_filt, ldr2_filt, ldr3_filt, avg_filt;
+    uint8_t pwm_percent;
+
+    while(1) {
+        // Check for UART commands
+        UART_Check_Commands();  // ADD THIS
+
+        // Read filtered values
+        ldr1_filt = LDR1_smooth_ADC();
+        ldr2_filt = LDR2_smooth_ADC();
+        ldr3_filt = LDR3_smooth_ADC();
+
+        taskENTER_CRITICAL();
+        avg_filt = shared_avg_filtered;
+        pwm_percent = shared_pwm_percent;
+        taskEXIT_CRITICAL();
+
+        // Send formatted status
+        UART_Print_ADC_Status(ldr1_filt, ldr2_filt, ldr3_filt, avg_filt, pwm_percent);
+
+        // Wait for next cycle
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/**
+ * @brief Task: Handle low-light alarm
+ * Priority: High (4)
+ */
+void Task_Alarm(void *pvParameters) {
+    UART_SendString("Alarm task started\r\n");
+
+    while(1) {
+        if(alarm_active) {
+            PWM_Buzzer_On();
+            vTaskDelay(pdMS_TO_TICKS(800));   // LONG enough to hear
+            PWM_Buzzer_Off();
+            vTaskDelay(pdMS_TO_TICKS(800));
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(200));
+        }
+    }
+}
+
+/**
+ * @brief Task: Service the watchdog timer
+ * Priority: Highest (5)
+ *
+ * IMPORTANT: Initializes IWDG on first run, then refreshes every 2 seconds
+ */
+void Task_IWDG_Service(void *pvParameters) {
+    UART_SendString("IWDG task started\r\n");  // ADD THIS
+
+    // Initialize watchdog AFTER scheduler has started
+    IWDG_Init();
+
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(1000);  // 2 seconds
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    while(1) {
+        // Refresh the watchdog
+        IWDG_Refresh();
+
+        // Wait for next cycle
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/**
+ * @brief Task: Monitor for STOP mode entry request
+ * Priority: Low (1)
+ *
+ * User can trigger STOP mode via UART command: "STOP"
+ */
+void Task_Power_Monitor(void *pvParameters) {
+
+    while(1) {
+
+        if(requested_mode != MODE_NORMAL) {
+
+            /* ================= PREPARE FOR LOW POWER ================= */
+
+            vTaskSuspend(Handle_Alarm);          // stop buzzer task
+            PWM_Buzzer_Off();                    // force buzzer OFF
+            PWM_Set_LED_Brightness(shared_pwm_percent);
+
+            UART_SendString("\r\nEntering power mode...\r\n");
+
+            /* ================= ENTER MODE ================= */
+
+            if(requested_mode == MODE_SLEEP) {
+                display_state = DISP_SLEEP;
+                system_in_low_power = 1;
+                UART_SendString("SLEEP mode  press blue button to wake\r\n");
+                requested_mode = MODE_NORMAL;
+
+                vTaskDelay(pdMS_TO_TICKS(320));
+
+                Power_Enter_SLEEP_Mode();
+
+                display_state = DISP_NORMAL;
+
+            }
+
+            else if(requested_mode == MODE_STOP) {
+            	display_state = DISP_STOP;
+                //lcd_needs_reinit = 1;
+
+                system_in_low_power = 1;
+                UART_SendString("STOP mode  press blue button to wake\r\n");
+                requested_mode = MODE_NORMAL;
+
+                vTaskDelay(pdMS_TO_TICKS(320));
+
+
+                Power_Enter_STOP_Mode();
+
+                /* STOP requires clock + UART restore */
+                SystemInit();
+                UART_Init();
+
+                display_state = DISP_NORMAL;
+
+
+            }
+
+            else if(requested_mode == MODE_STANDBY) {
+            	display_state = DISP_STANDBY;
+                UART_SendString("STANDBY mode  reset on wake\r\n");
+
+                /* Force outputs safe before standby */
+                PWM_Buzzer_Off();
+                PWM_Set_LED_Brightness(0);
+
+                vTaskDelay(pdMS_TO_TICKS(50));
+                Power_Enter_STANDBY_Mode();   // NEVER RETURNS
+            }
+
+            /* ================= WAKE FROM SLEEP / STOP ================= */
+
+            system_in_low_power = 0;
+            UART_SendString("System resumed\r\n");
+
+            vTaskResume(Handle_Alarm);
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(200));
+    }
+}
+
+/**
+ * @brief Task: Update UART and LCD
+ * Priority: Normal (2)
+ * Period: 500ms
+ */
+void Task_Display_Update(void *pvParameters) {
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(500);
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    // Initialize LCD
+    lcd_init();
+    lcd_clear();
+    lcd_print_centered("Smart Dimmer", 0);
+    lcd_print_centered("Start", 1);
+    vTaskDelay(pdMS_TO_TICKS(2000));
+    lcd_clear();
+
+    display_state = DISP_NORMAL;
+    DisplayState_t last_state = DISP_STARTUP;
+    //static uint8_t first_run=1;
+    //uint16_t ldr1_filt, ldr2_filt, ldr3_filt, avg_filt;
+   // uint8_t pwm_percent, alarm;
+
+    while(1) {
+//    	if(lcd_needs_reinit) {
+//    	    lcd_init();
+//    	    lcd_clear();
+//    	    last_state = DISP_STARTUP;   // force full redraw
+//    	    display_state = DISP_NORMAL;
+//    	    lcd_needs_reinit = 0;
+//    	}
+
+        taskENTER_CRITICAL();
+        uint16_t avg = shared_avg_filtered;
+        uint8_t pwm  = shared_pwm_percent;
+        uint8_t alarm = alarm_active;
+        DisplayState_t state = display_state;
+        taskEXIT_CRITICAL();
+
+        // Clear screen ONLY when display state changes
+        if(state != last_state) {
+
+            lcd_gotoXY(0, 0);
+            lcd_print_string("                ");
+            lcd_gotoXY(0, 1);
+            lcd_print_string("                ");
+
+            last_state = state;
+        }
+
+        switch(state) {
+
+            case DISP_STARTUP:
+                lcd_print_centered("Smart Dimmer", 0);
+                lcd_print_centered("Starting...", 1);
+                break;
+
+            case DISP_SLEEP:
+                lcd_print_centered("SLEEP MODE", 0);
+                lcd_print_centered("Press Button", 1);
+                break;
+
+            case DISP_STOP:
+                lcd_print_centered("STOP MODE", 0);
+                lcd_print_centered("Press Button", 1);
+                break;
+
+            case DISP_STANDBY:
+                lcd_print_centered("STANDBY MODE", 0);
+                lcd_print_centered("Reset on Wake", 1);
+                break;
+
+
+            case DISP_NORMAL:
+            default:
+                lcd_gotoXY(0, 0);
+                lcd_print_string("AVG:");
+                lcd_print_uint_padded(avg, 4);
+                lcd_print_string(" PWM:");
+                if(pwm < 100) lcd_print_char(' ');
+                if(pwm < 10)  lcd_print_char(' ');
+                lcd_print_int(pwm);
+                lcd_print_char('%');
+
+                lcd_gotoXY(0, 1);
+                if(alarm)
+                    lcd_print_string("LOW LIGHT LEVEL ");
+                else
+                    lcd_print_string("NORMAL MODE     ");
+                break;
+        }
+
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+// ============ MAIN FUNCTION ============
+
+int main(void) {
+    // Initialize all hardware peripherals BEFORE starting scheduler
+    GPIO_Init();
+    Button_Interrupt();
+    ADC_Init();
+    ADC_Filters_Init();
+    PWM_Init();
+    UART_Init();
+    // DON'T INIT IWDG HERE - it will be initialized in the task
+
+    // Start ADC conversions
+    ADC_Start();
+
+    // Send startup message
+    UART_SendString("\r\n=== Smart Light Dimmer with FreeRTOS ===\r\n");
+    UART_SendString("System initialized - Starting scheduler...\r\n\r\n");
+
+    // Startup beeps
+    PWM_Buzzer_Beep(100);
+    for(volatile uint32_t i = 0; i < 800000; i++);
+    PWM_Buzzer_Beep(100);
+
+    // Create tasks with return value checking
+    BaseType_t ret;
+
+    ret = xTaskCreate(Task_ADC_Reading,  "ADC_Read",   128, NULL, 3, &Handle_ADC_Reading);
+    if(ret != pdPASS) UART_SendString("ADC task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_LED_Control,  "LED_Ctrl",   128, NULL, 2, &Handle_LED_Control);
+    if(ret != pdPASS) UART_SendString("LED task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_Heartbeat,    "Heartbeat",  128, NULL, 1, &Handle_Heartbeat);
+    if(ret != pdPASS) UART_SendString("Heartbeat task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_UART_Status,  "UART_Stat",  256, NULL, 2, &Handle_UART_Status);
+    if(ret != pdPASS) UART_SendString("UART task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_Display_Update, "Display", 256, NULL, 2, &Handle_Display_Update);
+    if(ret != pdPASS) UART_SendString("Display task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_Alarm,        "Alarm",      500, NULL, 4, &Handle_Alarm);
+    if(ret != pdPASS) UART_SendString("ALARM task FAILED!\r\n");
+
+    // Watchdog service task (will initialize IWDG on first run)
+    ret = xTaskCreate(Task_IWDG_Service, "IWDG_Svc",   400,  NULL, 5, &Handle_IWDG_Service);
+    if(ret != pdPASS) UART_SendString("IWDG task FAILED!\r\n");
+
+    ret = xTaskCreate(Task_Power_Monitor, "PwrMon",    500, NULL, 1, &Handle_Power_Monitor);
+    if(ret != pdPASS) UART_SendString("Power Monitor task FAILED!\r\n");
+
+    UART_SendString("All tasks created successfully!\r\n\r\n");
+
+    // Start the FreeRTOS scheduler
+    vTaskStartScheduler();
+
+    // Should never reach here if scheduler starts successfully
+    while(1) {
+        // Error: scheduler failed to start
+        Heartbeat_Toggle();
+        for(volatile uint32_t i = 0; i < 400000; i++);
+    }
+}
+
+// ============ FREERTOS HOOK FUNCTIONS ============
+
+/**
+ * @brief Hook function called when stack overflow is detected
+ */
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName) {
+    // Infinite loop with LED blinking fast
+    while(1) {
+        Heartbeat_Toggle();
+        for(volatile uint32_t i = 0; i < 100000; i++);
+    }
+}
+
+/**
+ * @brief Hook function called when malloc fails
+ */
+void vApplicationMallocFailedHook(void) {
+    // Infinite loop with LED blinking very fast
+    while(1) {
+        Heartbeat_Toggle();
+        for(volatile uint32_t i = 0; i < 50000; i++);
+    }
+}
+
+/**
+ * @brief Idle task hook (optional)
+ */
+void vApplicationIdleHook(void) {
+    // Can be used for low-power mode in future
+    __NOP();
+}

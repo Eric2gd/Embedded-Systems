@@ -1,0 +1,12 @@
+#ifndef ADC_H
+#define ADC_H
+
+#include <stdint.h>
+
+void ADC_Init(void);
+void ADC_StartNextChannel(void);
+
+uint16_t ADC_GetPot(void);
+uint16_t ADC_GetLDR(void);
+
+#endif

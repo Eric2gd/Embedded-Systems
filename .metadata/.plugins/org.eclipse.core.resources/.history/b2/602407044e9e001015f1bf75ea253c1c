@@ -1,0 +1,63 @@
+#include "main.h"
+
+void delay(int n){
+	for (int i = 0; i<n; i++){
+		for(int j=0; j<64000; j++){
+			asm("nop"); // Tells system it is a low operation
+		}
+	}
+}
+
+
+int main(){
+
+	RCC->AHBENR |= (RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN | RCC_AHBENR_GPIOCEN);
+
+	GPIOA -> MODER |= (1UL<<18);
+	GPIOA -> MODER &= ~(1<<19);
+
+	GPIOA->MODER |= GPIO_MODER_MODER5_0;   //set for output 10
+	GPIOA->MODER &= ~GPIO_MODER_MODER5_1;
+	GPIOA->OTYPER &= ~GPIO_OTYPER_OT_5;    //keep as push pull (default)
+	GPIOA->OSPEEDR &=~GPIO_OSPEEDER_OSPEEDR5_0; //set for low speed 00, (default)
+	GPIOA->OSPEEDR &=~GPIO_OSPEEDER_OSPEEDR5_1;
+	//use PA5
+	GPIOA->BSRR |= GPIO_BSRR_BS_5;         //set bit, turns on the LED , it is active high
+
+	//Configure PC13 as input
+	RCC->AHBENR |= RCC_AHBENR_GPIOCEN;     //activate peripheral clock
+	GPIOC->MODER &= ~GPIO_MODER_MODER13_0; //set for input (00)
+	GPIOC->MODER &= ~GPIO_MODER_MODER13_1;
+	//pull up pull down , //00 is neither
+	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR13;
+
+	GPIOC -> MODER |= (1UL<<14);
+	GPIOC -> MODER &= ~(1<<15);
+
+	while (1) {
+		GPIOA -> BSRR |= (1<<9);
+		GPIOC -> BSRR |= (1<<23);
+		if (!(GPIOC->IDR & GPIO_IDR_13)){  //has gone low
+			GPIOA->BSRR |= GPIO_BSRR_BR_5;
+		}else{
+			GPIOA->BSRR |= GPIO_BSRR_BS_5;
+		}
+		delay(5);
+		GPIOA -> BSRR |= (1<<25);
+		GPIOC -> BSRR |= (1<<7);
+		if (!(GPIOC->IDR & GPIO_IDR_13)){  //has gone low
+			GPIOA->BSRR |= GPIO_BSRR_BR_5;
+		}else{
+			GPIOA->BSRR |= GPIO_BSRR_BS_5;
+		}
+		delay(5);
+	}
+}
+
+/**
+ * add PC13 as input (blue button) PA5 as output
+ * when Blue button B1 is pressed, PA5
+ * (GREEN led goes off, when not pressed it stays on)
+ */
+
+

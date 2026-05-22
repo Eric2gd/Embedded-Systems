@@ -1,0 +1,248 @@
+19:54:45 **** Build of configuration Debug for project CAPSTONE_BM ****
+make -j20 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F407xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:38:1: error: unknown type name 'CAN_HandleTypeDef'; did you mean 'DMA_HandleTypeDef'?
+   38 | CAN_HandleTypeDef  hcan1;
+      | ^~~~~~~~~~~~~~~~~
+      | DMA_HandleTypeDef
+../Core/Src/main.c:39:1: error: unknown type name 'TIM_HandleTypeDef'; did you mean 'DMA_HandleTypeDef'?
+   39 | TIM_HandleTypeDef  htim3;
+      | ^~~~~~~~~~~~~~~~~
+      | DMA_HandleTypeDef
+../Core/Src/main.c: In function 'PWM_Init':
+../Core/Src/main.c:87:10: error: request for member 'Instance' in something not a structure or union
+   87 |     htim3.Instance               = TIM3;
+      |          ^
+../Core/Src/main.c:88:10: error: request for member 'Init' in something not a structure or union
+   88 |     htim3.Init.Prescaler         = 15;          /* 16 MHz / 16 = 1 MHz tick */
+      |          ^
+../Core/Src/main.c:89:10: error: request for member 'Init' in something not a structure or union
+   89 |     htim3.Init.Period            = PWM_PERIOD;  /* 1 MHz / 1000 = 1 kHz PWM */
+      |          ^
+../Core/Src/main.c:90:10: error: request for member 'Init' in something not a structure or union
+   90 |     htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+      |          ^
+../Core/Src/main.c:90:36: error: 'TIM_COUNTERMODE_UP' undeclared (first use in this function)
+   90 |     htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+      |                                    ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:90:36: note: each undeclared identifier is reported only once for each function it appears in
+../Core/Src/main.c:91:10: error: request for member 'Init' in something not a structure or union
+   91 |     htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+      |          ^
+../Core/Src/main.c:91:36: error: 'TIM_CLOCKDIVISION_DIV1' undeclared (first use in this function)
+   91 |     htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:92:10: error: request for member 'Init' in something not a structure or union
+   92 |     htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+      |          ^
+../Core/Src/main.c:92:36: error: 'TIM_AUTORELOAD_PRELOAD_ENABLE' undeclared (first use in this function)
+   92 |     htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:93:5: warning: implicit declaration of function 'HAL_TIM_PWM_Init'; did you mean 'HAL_DMA_Init'? [-Wimplicit-function-declaration]
+   93 |     HAL_TIM_PWM_Init(&htim3);
+      |     ^~~~~~~~~~~~~~~~
+      |     HAL_DMA_Init
+../Core/Src/main.c:96:5: error: unknown type name 'TIM_OC_InitTypeDef'; did you mean 'DMA_InitTypeDef'?
+   96 |     TIM_OC_InitTypeDef oc = {0};
+      |     ^~~~~~~~~~~~~~~~~~
+      |     DMA_InitTypeDef
+../Core/Src/main.c:97:7: error: request for member 'OCMode' in something not a structure or union
+   97 |     oc.OCMode     = TIM_OCMODE_PWM1;
+      |       ^
+../Core/Src/main.c:97:21: error: 'TIM_OCMODE_PWM1' undeclared (first use in this function)
+   97 |     oc.OCMode     = TIM_OCMODE_PWM1;
+      |                     ^~~~~~~~~~~~~~~
+../Core/Src/main.c:98:7: error: request for member 'Pulse' in something not a structure or union
+   98 |     oc.Pulse      = 0;
+      |       ^
+../Core/Src/main.c:99:7: error: request for member 'OCPolarity' in something not a structure or union
+   99 |     oc.OCPolarity = TIM_OCPOLARITY_HIGH;
+      |       ^
+../Core/Src/main.c:99:21: error: 'TIM_OCPOLARITY_HIGH' undeclared (first use in this function)
+   99 |     oc.OCPolarity = TIM_OCPOLARITY_HIGH;
+      |                     ^~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:100:7: error: request for member 'OCFastMode' in something not a structure or union
+  100 |     oc.OCFastMode = TIM_OCFAST_DISABLE;
+      |       ^
+../Core/Src/main.c:100:21: error: 'TIM_OCFAST_DISABLE' undeclared (first use in this function)
+  100 |     oc.OCFastMode = TIM_OCFAST_DISABLE;
+      |                     ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:101:5: warning: implicit declaration of function 'HAL_TIM_PWM_ConfigChannel' [-Wimplicit-function-declaration]
+  101 |     HAL_TIM_PWM_ConfigChannel(&htim3, &oc, TIM_CHANNEL_1);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:101:44: error: 'TIM_CHANNEL_1' undeclared (first use in this function); did you mean 'DMA_CHANNEL_1'?
+  101 |     HAL_TIM_PWM_ConfigChannel(&htim3, &oc, TIM_CHANNEL_1);
+      |                                            ^~~~~~~~~~~~~
+      |                                            DMA_CHANNEL_1
+../Core/Src/main.c:102:5: warning: implicit declaration of function 'HAL_TIM_PWM_Start'; did you mean 'HAL_DMA_Start'? [-Wimplicit-function-declaration]
+  102 |     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+      |     ^~~~~~~~~~~~~~~~~
+      |     HAL_DMA_Start
+../Core/Src/main.c: In function 'PWM_SetDuty':
+../Core/Src/main.c:109:5: warning: implicit declaration of function '__HAL_TIM_SET_COMPARE' [-Wimplicit-function-declaration]
+  109 |     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1,
+      |     ^~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:109:35: error: 'TIM_CHANNEL_1' undeclared (first use in this function); did you mean 'DMA_CHANNEL_1'?
+  109 |     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1,
+      |                                   ^~~~~~~~~~~~~
+      |                                   DMA_CHANNEL_1
+../Core/Src/main.c: In function 'CAN1_Init':
+../Core/Src/main.c:127:10: error: request for member 'Instance' in something not a structure or union
+  127 |     hcan1.Instance                  = CAN1;
+      |          ^
+../Core/Src/main.c:128:10: error: request for member 'Init' in something not a structure or union
+  128 |     hcan1.Init.Prescaler            = 4;
+      |          ^
+../Core/Src/main.c:129:10: error: request for member 'Init' in something not a structure or union
+  129 |     hcan1.Init.Mode                 = CAN_MODE_LOOPBACK; /* ← change to CAN_MODE_NORMAL for real bus */
+      |          ^
+../Core/Src/main.c:129:39: error: 'CAN_MODE_LOOPBACK' undeclared (first use in this function)
+  129 |     hcan1.Init.Mode                 = CAN_MODE_LOOPBACK; /* ← change to CAN_MODE_NORMAL for real bus */
+      |                                       ^~~~~~~~~~~~~~~~~
+../Core/Src/main.c:130:10: error: request for member 'Init' in something not a structure or union
+  130 |     hcan1.Init.SyncJumpWidth        = CAN_SJW_1TQ;
+      |          ^
+../Core/Src/main.c:130:39: error: 'CAN_SJW_1TQ' undeclared (first use in this function)
+  130 |     hcan1.Init.SyncJumpWidth        = CAN_SJW_1TQ;
+      |                                       ^~~~~~~~~~~
+../Core/Src/main.c:131:10: error: request for member 'Init' in something not a structure or union
+  131 |     hcan1.Init.TimeSeg1             = CAN_BS1_13TQ;
+      |          ^
+../Core/Src/main.c:131:39: error: 'CAN_BS1_13TQ' undeclared (first use in this function)
+  131 |     hcan1.Init.TimeSeg1             = CAN_BS1_13TQ;
+      |                                       ^~~~~~~~~~~~
+../Core/Src/main.c:132:10: error: request for member 'Init' in something not a structure or union
+  132 |     hcan1.Init.TimeSeg2             = CAN_BS2_2TQ;
+      |          ^
+../Core/Src/main.c:132:39: error: 'CAN_BS2_2TQ' undeclared (first use in this function)
+  132 |     hcan1.Init.TimeSeg2             = CAN_BS2_2TQ;
+      |                                       ^~~~~~~~~~~
+../Core/Src/main.c:133:10: error: request for member 'Init' in something not a structure or union
+  133 |     hcan1.Init.TimeTriggeredMode    = DISABLE;
+      |          ^
+../Core/Src/main.c:134:10: error: request for member 'Init' in something not a structure or union
+  134 |     hcan1.Init.AutoBusOff           = DISABLE;
+      |          ^
+../Core/Src/main.c:135:10: error: request for member 'Init' in something not a structure or union
+  135 |     hcan1.Init.AutoWakeUp           = DISABLE;
+      |          ^
+../Core/Src/main.c:136:10: error: request for member 'Init' in something not a structure or union
+  136 |     hcan1.Init.AutoRetransmission   = ENABLE;
+      |          ^
+../Core/Src/main.c:137:10: error: request for member 'Init' in something not a structure or union
+  137 |     hcan1.Init.ReceiveFifoLocked    = DISABLE;
+      |          ^
+../Core/Src/main.c:138:10: error: request for member 'Init' in something not a structure or union
+  138 |     hcan1.Init.TransmitFifoPriority = DISABLE;
+      |          ^
+../Core/Src/main.c:139:5: warning: implicit declaration of function 'HAL_CAN_Init'; did you mean 'HAL_DMA_Init'? [-Wimplicit-function-declaration]
+  139 |     HAL_CAN_Init(&hcan1);
+      |     ^~~~~~~~~~~~
+      |     HAL_DMA_Init
+../Core/Src/main.c:142:5: error: unknown type name 'CAN_FilterTypeDef'; did you mean 'CAN_TypeDef'?
+  142 |     CAN_FilterTypeDef f = {0};
+      |     ^~~~~~~~~~~~~~~~~
+      |     CAN_TypeDef
+../Core/Src/main.c:143:6: error: request for member 'FilterBank' in something not a structure or union
+  143 |     f.FilterBank           = 0;
+      |      ^
+../Core/Src/main.c:144:6: error: request for member 'FilterMode' in something not a structure or union
+  144 |     f.FilterMode           = CAN_FILTERMODE_IDMASK;
+      |      ^
+../Core/Src/main.c:144:30: error: 'CAN_FILTERMODE_IDMASK' undeclared (first use in this function)
+  144 |     f.FilterMode           = CAN_FILTERMODE_IDMASK;
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:145:6: error: request for member 'FilterScale' in something not a structure or union
+  145 |     f.FilterScale          = CAN_FILTERSCALE_32BIT;
+      |      ^
+../Core/Src/main.c:145:30: error: 'CAN_FILTERSCALE_32BIT' undeclared (first use in this function)
+  145 |     f.FilterScale          = CAN_FILTERSCALE_32BIT;
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:146:6: error: request for member 'FilterIdHigh' in something not a structure or union
+  146 |     f.FilterIdHigh         = 0x0000;
+      |      ^
+../Core/Src/main.c:147:6: error: request for member 'FilterIdLow' in something not a structure or union
+  147 |     f.FilterIdLow          = 0x0000;
+      |      ^
+../Core/Src/main.c:148:6: error: request for member 'FilterMaskIdHigh' in something not a structure or union
+  148 |     f.FilterMaskIdHigh     = 0x0000;
+      |      ^
+../Core/Src/main.c:149:6: error: request for member 'FilterMaskIdLow' in something not a structure or union
+  149 |     f.FilterMaskIdLow      = 0x0000;
+      |      ^
+../Core/Src/main.c:150:6: error: request for member 'FilterFIFOAssignment' in something not a structure or union
+  150 |     f.FilterFIFOAssignment = CAN_RX_FIFO0;
+      |      ^
+../Core/Src/main.c:150:30: error: 'CAN_RX_FIFO0' undeclared (first use in this function)
+  150 |     f.FilterFIFOAssignment = CAN_RX_FIFO0;
+      |                              ^~~~~~~~~~~~
+../Core/Src/main.c:151:6: error: request for member 'FilterActivation' in something not a structure or union
+  151 |     f.FilterActivation     = ENABLE;
+      |      ^
+../Core/Src/main.c:152:5: warning: implicit declaration of function 'HAL_CAN_ConfigFilter' [-Wimplicit-function-declaration]
+  152 |     HAL_CAN_ConfigFilter(&hcan1, &f);
+      |     ^~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:154:5: warning: implicit declaration of function 'HAL_CAN_Start'; did you mean 'HAL_DMA_Start'? [-Wimplicit-function-declaration]
+  154 |     HAL_CAN_Start(&hcan1);
+      |     ^~~~~~~~~~~~~
+      |     HAL_DMA_Start
+../Core/Src/main.c: In function 'CAN1_Transmit':
+../Core/Src/main.c:160:5: error: unknown type name 'CAN_TxHeaderTypeDef'
+  160 |     CAN_TxHeaderTypeDef hdr = {0};
+      |     ^~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:161:8: error: request for member 'ExtId' in something not a structure or union
+  161 |     hdr.ExtId = ext_id;
+      |        ^
+../Core/Src/main.c:162:8: error: request for member 'IDE' in something not a structure or union
+  162 |     hdr.IDE   = CAN_ID_EXT;
+      |        ^
+../Core/Src/main.c:162:17: error: 'CAN_ID_EXT' undeclared (first use in this function)
+  162 |     hdr.IDE   = CAN_ID_EXT;
+      |                 ^~~~~~~~~~
+../Core/Src/main.c:163:8: error: request for member 'RTR' in something not a structure or union
+  163 |     hdr.RTR   = CAN_RTR_DATA;
+      |        ^
+../Core/Src/main.c:163:17: error: 'CAN_RTR_DATA' undeclared (first use in this function); did you mean 'CAN_RDH1R_DATA4'?
+  163 |     hdr.RTR   = CAN_RTR_DATA;
+      |                 ^~~~~~~~~~~~
+      |                 CAN_RDH1R_DATA4
+../Core/Src/main.c:164:8: error: request for member 'DLC' in something not a structure or union
+  164 |     hdr.DLC   = len;
+      |        ^
+../Core/Src/main.c:168:9: warning: implicit declaration of function 'HAL_CAN_GetTxMailboxesFreeLevel' [-Wimplicit-function-declaration]
+  168 |     if (HAL_CAN_GetTxMailboxesFreeLevel(&hcan1) == 0) return;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:169:5: warning: implicit declaration of function 'HAL_CAN_AddTxMessage' [-Wimplicit-function-declaration]
+  169 |     HAL_CAN_AddTxMessage(&hcan1, &hdr, data, &mailbox);
+      |     ^~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:272:5: warning: implicit declaration of function 'SystemClock_Config'; did you mean 'SysTick_Config'? [-Wimplicit-function-declaration]
+  272 |     SystemClock_Config();   /* keep whatever CubeMX generated      */
+      |     ^~~~~~~~~~~~~~~~~~
+      |     SysTick_Config
+../Core/Src/main.c:303:13: warning: implicit declaration of function 'HAL_CAN_GetRxFifoFillLevel' [-Wimplicit-function-declaration]
+  303 |         if (HAL_CAN_GetRxFifoFillLevel(&hcan1, CAN_RX_FIFO0) > 0)
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:303:48: error: 'CAN_RX_FIFO0' undeclared (first use in this function)
+  303 |         if (HAL_CAN_GetRxFifoFillLevel(&hcan1, CAN_RX_FIFO0) > 0)
+      |                                                ^~~~~~~~~~~~
+../Core/Src/main.c:305:13: error: unknown type name 'CAN_RxHeaderTypeDef'
+  305 |             CAN_RxHeaderTypeDef rxhdr;
+      |             ^~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:308:17: warning: implicit declaration of function 'HAL_CAN_GetRxMessage' [-Wimplicit-function-declaration]
+  308 |             if (HAL_CAN_GetRxMessage(&hcan1, CAN_RX_FIFO0, &rxhdr, rxdata) == HAL_OK)
+      |                 ^~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:310:26: error: request for member 'IDE' in something not a structure or union
+  310 |                 if (rxhdr.IDE == CAN_ID_EXT)
+      |                          ^
+../Core/Src/main.c:310:34: error: 'CAN_ID_EXT' undeclared (first use in this function)
+  310 |                 if (rxhdr.IDE == CAN_ID_EXT)
+      |                                  ^~~~~~~~~~
+../Core/Src/main.c:313:40: error: request for member 'ExtId' in something not a structure or union
+  313 |                     process_frame(rxhdr.ExtId, rxdata);
+      |                                        ^
+make: *** [Core/Src/subdir.mk:34: Core/Src/main.o] Error 1
+"make -j20 all" terminated with exit code 2. Build might be incomplete.
+
+19:54:46 Build Failed. 63 errors, 12 warnings. (took 1s.191ms)
+

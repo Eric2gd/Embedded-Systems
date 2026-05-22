@@ -1,0 +1,10 @@
+19:54:57 **** Build of configuration Debug for project btmodule ****
+make -j20 all 
+arm-none-eabi-size  btmodule.elf 
+   text	   data	    bss	    dec	    hex	filename
+   8372	     12	   1708	  10092	   276c	btmodule.elf
+Finished building: default.size.stdout
+ 
+
+19:54:57 Build Finished. 0 errors, 0 warnings. (took 219ms)
+

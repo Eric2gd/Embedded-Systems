@@ -1,0 +1,177 @@
+/* ================================================================
+ * Aerodynamic Deployment Controller - Register Level
+ * Target: STM32F407
+ * Author: Eric Mensah
+ *
+ * main.c - Main application logic
+ * ================================================================ */
+
+#include "stm32f407xx.h"
+#include "system_init.h"
+#include "can.h"
+#include "pwm.h"
+#include "gpio.h"
+#include "j1939.h"
+#include <stdint.h>
+
+/* Configuration Constants */
+#define SPEED_THRESHOLD_ON    50.0f
+#define SPEED_THRESHOLD_OFF   45.0f
+#define EMA_ALPHA             0.3f
+#define PI_KP                 0.0005f
+#define PI_KI                 0.003f
+#define PI_INTEGRAL_MAX       1000.0f
+
+/* Application State */
+typedef enum { RETRACTED = 0, DEPLOYED = 1 } DeployState;
+
+static DeployState  deploy_state = RETRACTED;
+static float        ema_speed    = 0.0f;
+static float        pi_integral  = 0.0f;
+
+/* EMA Filter */
+static float ema_filter(float sample) {
+    ema_speed = EMA_ALPHA * sample + (1.0f - EMA_ALPHA) * ema_speed;
+    return ema_speed;
+}
+
+/* PI Controller */
+static float PI_Update(float error) {
+    pi_integral += error;
+    if (pi_integral >  PI_INTEGRAL_MAX) pi_integral =  PI_INTEGRAL_MAX;
+    if (pi_integral < -PI_INTEGRAL_MAX) pi_integral = -PI_INTEGRAL_MAX;
+
+    float out = (PI_KP * error) + (PI_KI * pi_integral);
+    if (out > 1.0f) out = 1.0f;
+    if (out < 0.0f) out = 0.0f;
+    return out;
+}
+
+/* Process received CAN frame */
+void process_can_frame(uint32_t ext_id, uint8_t *data) {
+    uint32_t pgn = J1939_ExtractPGN(ext_id);
+
+    if (pgn != PGN_SPEED) return;  // Only process speed messages
+
+    float raw_speed = J1939_DecodeSpeed(data);
+    float filtered_speed = ema_filter(raw_speed);
+    float duty = 0.0f;
+
+    /* Hysteresis State Machine */
+    if (deploy_state == RETRACTED && filtered_speed >= SPEED_THRESHOLD_ON) {
+        deploy_state = DEPLOYED;
+        pi_integral = 0.0f;
+        LED_On();  // Visual indicator
+
+        // Send deployment message
+        uint8_t tx[8] = {0x01, 0xDE, 0xAD, 0x01, 0x00, 0x00, 0x00, 0x00};
+        CAN_Transmit(0x18DEAD01UL, tx, 8);
+    }
+    else if (deploy_state == DEPLOYED && filtered_speed < SPEED_THRESHOLD_OFF) {
+        deploy_state = RETRACTED;
+        pi_integral = 0.0f;
+        PWM_SetDuty(0.0f);
+        LED_Off();
+
+        // Send retraction message
+        uint8_t tx[8] = {0x00, 0xDE, 0xAD, 0x00, 0x00, 0x00, 0x00, 0x00};
+        CAN_Transmit(0x18DEAD00UL, tx, 8);
+    }
+
+    /* PI drives PWM while deployed */
+    if (deploy_state == DEPLOYED) {
+        float error = filtered_speed - SPEED_THRESHOLD_ON;
+        duty = PI_Update(error);
+        PWM_SetDuty(duty);
+    }
+
+    /* Send telemetry reply for SavvyCAN */
+    uint8_t reply[8] = {0};
+    reply[0] = (deploy_state == DEPLOYED) ? 0x01 : 0x00;
+
+    uint16_t spd = (uint16_t)(filtered_speed * 10.0f);
+    reply[1] = (uint8_t)(spd & 0xFF);
+    reply[2] = (uint8_t)(spd >> 8);
+
+    uint16_t pwm = (uint16_t)(duty * 1000.0f);
+    reply[3] = (uint8_t)(pwm & 0xFF);
+    reply[4] = (uint8_t)(pwm >> 8);
+
+    reply[5] = 0xBE;
+    reply[6] = 0xEF;
+    reply[7] = 0x00;
+
+    CAN_Transmit(0x18AABBCCUL, reply, 8);
+}
+
+/* Simple delay (blocking) */
+void delay_ms(uint32_t ms) {
+    for (uint32_t i = 0; i < ms * 4000; i++) {
+        __asm__("nop");
+    }
+}
+
+int main(void) {
+    SystemClock_Config();
+    LED_Init();
+    PWM_Init();
+    CAN_Init();
+
+    /* Startup blink sequence */
+    for (int i = 0; i < 3; i++) {
+        LED_On();
+        delay_ms(150);
+        LED_Off();
+        delay_ms(150);
+    }
+
+    /* Main loop - MUST process received messages */
+    while (1) {
+        // Test different speeds
+
+        // Speed 1: 30 km/h (retracted)
+        uint8_t speed30[8] = {0xFF, 0x50, 0xC0, 0x1D, 0xFF, 0xFF, 0xFF, 0xFF};
+        for(int i = 0; i < 20; i++) {
+            CAN_Transmit(0x18FEFB10UL, speed30, 8);
+            delay_ms(50);
+
+            // CRITICAL: Process received messages
+            CAN_RxMessage msg;
+            while (CAN_Receive(&msg)) {
+                process_can_frame(msg.id, msg.data);
+            }
+        }
+
+        delay_ms(1000);  // Hold at this speed
+
+        // Speed 2: 70 km/h (deployed)
+        uint8_t speed70[8] = {0xFF, 0x50, 0x00, 0x46, 0xFF, 0xFF, 0xFF, 0xFF};
+        for(int i = 0; i < 20; i++) {
+            CAN_Transmit(0x18FEFB10UL, speed70, 8);
+            delay_ms(50);
+
+            // CRITICAL: Process received messages
+            CAN_RxMessage msg;
+            while (CAN_Receive(&msg)) {
+                process_can_frame(msg.id, msg.data);
+            }
+        }
+
+        delay_ms(1000);  // Hold at this speed
+
+        // Speed 3: 40 km/h (retract)
+        uint8_t speed40[8] = {0xFF, 0x50, 0x80, 0x28, 0xFF, 0xFF, 0xFF, 0xFF};
+        for(int i = 0; i < 20; i++) {
+            CAN_Transmit(0x18FEFB10UL, speed40, 8);
+            delay_ms(50);
+
+            // CRITICAL: Process received messages
+            CAN_RxMessage msg;
+            while (CAN_Receive(&msg)) {
+                process_can_frame(msg.id, msg.data);
+            }
+        }
+
+        delay_ms(1000);  // Hold at this speed
+    }
+}

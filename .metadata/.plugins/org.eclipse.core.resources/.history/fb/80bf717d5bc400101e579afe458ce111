@@ -1,0 +1,22 @@
+#include "stm32f0xx.h"
+#include "adc.h"
+
+void TIM2_Init(void) {
+    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+
+    // Prescaler/ARR for ~100 Hz interrupt
+    TIM2->PSC = 8000 - 1;  // 8 MHz / 8000 = 1 kHz
+    TIM2->ARR = 10 - 1;    // 1 kHz / 10 = 100 Hz
+
+    TIM2->DIER |= TIM_DIER_UIE;
+    NVIC_EnableIRQ(TIM2_IRQn);
+
+    TIM2->CR1 |= TIM_CR1_CEN;
+}
+
+void TIM2_IRQHandler(void) {
+    if (TIM2->SR & TIM_SR_UIF) {
+        TIM2->SR &= ~TIM_SR_UIF;
+        ADC_StartNextChannel();
+    }
+}

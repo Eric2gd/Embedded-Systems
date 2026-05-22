@@ -1,0 +1,83 @@
+#include "main.h"
+
+void delay(uint32_t n) {
+    for (uint32_t i = 0; i < n * 64000; i++) {
+        __NOP();
+    }
+}
+
+void main_pattern(void) {
+    // Onboard LED ON
+    GPIOA->BSRR = (1U << 5);
+    delay(15);
+
+    // Onboard LED OFF
+    GPIOA->BSRR = (1U << (5 + 16));
+    delay(5);
+}
+
+void input_A(void) {
+    // Blink onboard LED 3 times
+    for (int i = 0; i < 3; i++) {
+        GPIOA->BSRR = (1U << 5);         // ON
+        delay(3);
+        GPIOA->BSRR = (1U << (5 + 16));  // OFF
+        delay(3);
+    }
+}
+
+void external(void) {
+    // Flash external LED twice
+    for (int i = 0; i < 2; i++) {
+        GPIOC->BSRR = (1U << 7);         // External LED ON
+        delay(2);
+        GPIOC->BSRR = (1U << (7 + 16));  // External LED OFF
+        delay(2);
+    }
+}
+
+void GPIO_setup(void) {
+    // Enable GPIOA and GPIOC clocks
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOCEN;
+
+    // ===== Onboard LED: PA5 =====
+    GPIOA->MODER &= ~(3U << (5 * 2));
+    GPIOA->MODER |=  (1U << (5 * 2));   // Output
+
+    // ===== External LED: PC7 =====
+    GPIOC->MODER &= ~(3U << (7 * 2));
+    GPIOC->MODER |=  (1U << (7 * 2));   // Output
+
+    // ===== Button A: PC13 =====
+    GPIOC->MODER &= ~(3U << (13 * 2));  // Input mode (default)
+    // (Optional) Pull-down: depends on board setup
+
+    // ===== Input B: PA0 =====
+    GPIOA->MODER &= ~(3U << (0 * 2));   // Input
+    GPIOA->PUPDR &= ~(3U << (0 * 2));
+    GPIOA->PUPDR |=  (2U << (0 * 2));   // Pull-down resistor
+}
+
+int main(void) {
+    GPIO_setup();
+
+    while (1) {
+        // Read button A (active LOW)
+        uint8_t button_A = ((GPIOC->IDR & (1U << 13)) == 0);
+
+        // Read input B (HIGH = signal detected)
+        uint8_t input_B = (GPIOA->IDR & (1U << 0)) ? 1 : 0;
+
+        if (button_A) {
+            input_A();        // Blink onboard LED
+        } else {
+            main_pattern();   // Normal pattern
+        }
+
+        if (input_B) {
+            external();       // Flash external LED when PA0 goes high
+        }
+    }
+}
+
+

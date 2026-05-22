@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Delete resource &apos;LCD/Core/Inc/keypad&apos;" deleteContents="false" description="Delete resource &apos;LCD/Core/Inc/keypad&apos;" element1="/LCD/Core/Inc/keypad" flags="7" id="org.eclipse.ltk.core.refactoring.delete.resources" resources="1" stamp="1760199655023"/>
+</session>

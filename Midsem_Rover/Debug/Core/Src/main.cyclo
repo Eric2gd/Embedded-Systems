@@ -1,0 +1,8 @@
+../Core/Src/main.c:7:6:delay	3
+../Core/Src/main.c:14:6:receive_char	2
+../Core/Src/main.c:19:6:configure_UART	1
+../Core/Src/main.c:34:6:configure_UARTTWO	1
+../Core/Src/main.c:49:6:send_char	2
+../Core/Src/main.c:54:6:initialize_LED	1
+../Core/Src/main.c:63:6:blink_LED	2
+../Core/Src/main.c:72:5:main	38

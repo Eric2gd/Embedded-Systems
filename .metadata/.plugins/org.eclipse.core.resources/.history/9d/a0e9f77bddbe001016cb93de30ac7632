@@ -1,0 +1,178 @@
+#include "stm32f0xx.h"
+#include <stdio.h>
+#include <stdint.h>
+#include "main.h"
+
+volatile uint16_t rising_edge = 0;
+volatile uint16_t falling_edge = 0;
+volatile uint8_t capture_done = 0;
+
+// ---------------- Function prototypes ----------------
+void setup_USART2(void);
+void setup_ultrasonic(void);
+float get_distance_cm(void);
+void delay_ms(uint32_t ms);
+int _write(int file, char *ptr, int len);   // for printf redirection
+
+// ======================================================
+// ====================== MAIN ==========================
+// ======================================================
+int main(void)
+{
+    setup_USART2();
+    setup_ultrasonic();
+    printf("Ultrasonic distance measurement starting...\n");
+
+    while (1)
+    {
+        float distance = get_distance_cm();
+        printf("Distance: %.2f cm\n", distance);
+        delay_ms(200);
+    }
+}
+
+// ======================================================
+// ================ ULTRASONIC SECTION ==================
+// ======================================================
+void setup_ultrasonic(void)
+{
+    // --- Enable clocks for GPIOB and TIM3 ---
+    RCC->AHBENR  |= RCC_AHBENR_GPIOBEN;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM3EN;
+
+    // --- PB4: TIM3_CH1 (TRIG, PWM output) ---
+    GPIOB->MODER &= ~(3UL << (4 * 2));
+    GPIOB->MODER |=  (2UL << (4 * 2));       // Alternate function
+    GPIOB->AFR[0] &= ~(0xF << (4 * 4));
+    GPIOB->AFR[0] |=  (1UL << (4 * 4));      // AF1 = TIM3_CH1
+
+    // --- PB5: TIM3_CH2 (ECHO, Input Capture) ---
+    GPIOB->MODER &= ~(3UL << (5 * 2));
+    GPIOB->MODER |=  (2UL << (5 * 2));       // Alternate function
+    GPIOB->AFR[0] &= ~(0xF << (5 * 4));
+    GPIOB->AFR[0] |=  (1UL << (5 * 4));      // AF1 = TIM3_CH2
+
+    // --- Timer configuration ---
+    TIM3->PSC = 79;        // 1 µs per tick (8 MHz / (79+1))
+    TIM3->ARR = 0xFFFF;    // Max count
+
+    // --- CH1: PWM for trigger ---
+    TIM3->CCMR1 &= ~TIM_CCMR1_CC1S;          // output mode
+    TIM3->CCMR1 &= ~TIM_CCMR1_OC1M;
+    TIM3->CCMR1 |= (6 << TIM_CCMR1_OC1M_Pos); // PWM mode 1
+    TIM3->CCMR1 |= TIM_CCMR1_OC1PE;
+    TIM3->CCER  |= TIM_CCER_CC1E;            // enable output
+    TIM3->CCR1   = 0;                        // start with no pulse
+    TIM3->EGR   |= TIM_EGR_UG;
+
+    // --- CH2: Input capture for echo ---
+    TIM3->CCMR1 &= ~TIM_CCMR1_CC2S;
+    TIM3->CCMR1 |= TIM_CCMR1_CC2S_0;         // CC2 mapped to TI2
+    TIM3->CCMR1 &= ~(TIM_CCMR1_IC2F | TIM_CCMR1_IC2PSC);
+    TIM3->CCER  &= ~(TIM_CCER_CC2P | TIM_CCER_CC2NP); // rising edge
+    TIM3->CCER  |= TIM_CCER_CC2E;
+
+    // --- Enable interrupts for capture ---
+    TIM3->DIER |= TIM_DIER_CC2IE;
+    NVIC_SetPriority(TIM3_IRQn, 2);
+    NVIC_EnableIRQ(TIM3_IRQn);
+
+    // --- Start timer ---
+    TIM3->CR1 |= TIM_CR1_CEN;
+}
+
+// send 10 µs pulse on PB4 via TIM3_CH1, measure echo on PB5
+float get_distance_cm(void)
+{
+    capture_done = 0;
+
+    // Generate one 10 µs trigger pulse
+    TIM3->CCR1 = 10;              // 10 µs HIGH
+    TIM3->EGR  |= TIM_EGR_UG;
+    for (volatile int i = 0; i < 800; i++);  // short delay
+    TIM3->CCR1 = 0;               // back to LOW
+
+    // Wait for capture to complete
+    uint32_t timeout = 60000;
+    while (!capture_done && timeout--) ;
+
+    if (!capture_done) return -1.0f; // timeout = no echo
+
+    uint16_t pulse_width =
+        (falling_edge >= rising_edge)
+        ? (falling_edge - rising_edge)
+        : (0xFFFF - rising_edge + falling_edge);
+
+    // distance = (time * speed_of_sound)/2
+    float distance_cm = (pulse_width * 0.0343f) / 2.0f;
+    return distance_cm;
+}
+
+// Interrupt handler for input capture
+void TIM3_IRQHandler(void)
+{
+    if (TIM3->SR & TIM_SR_CC2IF)
+    {
+        static uint8_t is_rising = 1;
+
+        if (is_rising)
+        {
+            rising_edge = TIM3->CCR2;
+            TIM3->CCER |= TIM_CCER_CC2P;  // next: falling edge
+            is_rising = 0;
+        }
+        else
+        {
+            falling_edge = TIM3->CCR2;
+            TIM3->CCER &= ~TIM_CCER_CC2P; // back to rising edge
+            is_rising = 1;
+            capture_done = 1;
+        }
+
+        TIM3->SR &= ~TIM_SR_CC2IF;
+    }
+}
+
+// ======================================================
+// ================ USART2 SERIAL OUTPUT ================
+// ======================================================
+void setup_USART2(void)
+{
+    RCC->AHBENR  |= RCC_AHBENR_GPIOAEN;
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+
+    // PA2 = TX, PA3 = RX, AF1
+    GPIOA->AFR[0] &= ~0xFF00;
+    GPIOA->AFR[0] |=  0x1100;
+    GPIOA->MODER  &= ~0x00F0;
+    GPIOA->MODER  |=  0x00A0;
+
+    USART2->BRR = 0x0341;   // 9600 baud @ 8 MHz
+    USART2->CR1 = 0x000C;   // enable Tx/Rx, 8-bit
+    USART2->CR2 = 0x0000;
+    USART2->CR3 = 0x0000;
+    USART2->CR1 |= 0x0001;  // USART enable
+}
+
+// printf redirection
+int write_char(int ch)
+{
+    while (!(USART2->ISR & 0x0080)) {}
+    USART2->TDR = (ch & 0xFF);
+    return ch;
+}
+
+int _write(int file, char *ptr, int len)
+{
+    (void)file;
+    for (int i = 0; i < len; i++)
+        write_char(ptr[i]);
+    return len;
+}
+
+// Simple software delay
+void delay_ms(uint32_t ms)
+{
+    for (uint32_t i = 0; i < ms * 8000; i++)
+        __NOP();
+}

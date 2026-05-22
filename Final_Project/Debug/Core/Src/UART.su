@@ -1,0 +1,6 @@
+../Core/Src/UART.c:13:6:UART_Init	8	static
+../Core/Src/UART.c:50:6:UART_SendChar	16	static
+../Core/Src/UART.c:63:6:UART_SendString	16	static
+../Core/Src/UART.c:74:6:UART_SendNumber	40	static
+../Core/Src/UART.c:90:6:UART_ADC_Status	128	static
+../Core/Src/UART.c:111:6:UART_Request	16	static

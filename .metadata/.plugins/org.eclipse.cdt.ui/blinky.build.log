@@ -1,0 +1,10 @@
+19:54:56 **** Build of configuration Debug for project blinky ****
+make -j20 all 
+arm-none-eabi-size  blinky.elf 
+   text	   data	    bss	    dec	    hex	filename
+    776	      4	   1572	   2352	    930	blinky.elf
+Finished building: default.size.stdout
+ 
+
+19:54:57 Build Finished. 0 errors, 0 warnings. (took 205ms)
+

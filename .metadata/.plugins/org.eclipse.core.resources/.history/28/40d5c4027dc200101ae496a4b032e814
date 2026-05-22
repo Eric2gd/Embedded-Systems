@@ -1,0 +1,56 @@
+#include "adc.h"
+#include "stm32f0xx.h"
+
+#include "stm32f0xx.h"
+
+volatile uint16_t potValue = 0;
+volatile uint16_t ldrValue = 0;
+
+void ADC1_IRQHandler(void)
+{
+    static uint8_t channelIndex = 0;
+
+    if (ADC1->ISR & ADC_ISR_EOC)     // End of conversion
+    {
+        uint16_t val = ADC1->DR;    // Reading clears EOC flag
+
+        if (channelIndex == 0)
+            potValue = val;         // First channel (PA1)
+        else
+            ldrValue = val;         // Second channel (PA4)
+
+        channelIndex ^= 1;          // Toggle between 0 and 1
+    }
+}
+
+void setupADC(void)
+{
+    /************ ENABLE CLOCKS ************/
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;  // Enable GPIOA
+    RCC->APB2ENR |= RCC_APB2ENR_ADCEN;  // Enable ADC
+
+    /************ CONFIGURE PA1 + PA4 AS ANALOG ************/
+    GPIOA->MODER |= GPIO_MODER_MODER1;  // PA1 analog
+    GPIOA->MODER |= GPIO_MODER_MODER4;  // PA4 analog
+
+    /************ PREPARE ADC ************/
+    ADC1->CR &= ~ADC_CR_ADEN;           // Disable ADC to configure
+
+    ADC1->CFGR1 = 0;                    // Reset config
+    ADC1->CFGR1 |= ADC_CFGR1_SCANDIR;   // Scan channels in ascending order
+    ADC1->CFGR1 |= ADC_CFGR1_CONTS;      // EOC after each conversion
+
+    /************ SELECT CHANNELS (1 and 4) ************/
+    ADC1->CHSELR = ADC_CHSELR_CHSEL1 | ADC_CHSELR_CHSEL4;
+
+    /************ ENABLE INTERRUPTS ************/
+    ADC1->IER |= ADC_IER_EOCIE;         // Enable EOC interrupt
+    NVIC_EnableIRQ(ADC1_IRQn);
+
+    /************ ENABLE ADC ************/
+    ADC1->CR |= ADC_CR_ADEN;
+    while (!(ADC1->ISR & ADC_ISR_ADRDY));  // Wait until ADC is ready
+
+    /************ START CONTINUOUS CONVERSION ************/
+    ADC1->CR |= ADC_CR_ADSTART;
+}

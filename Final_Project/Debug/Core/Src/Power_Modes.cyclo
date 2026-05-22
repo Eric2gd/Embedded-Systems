@@ -1,0 +1,5 @@
+../Core/Src/Power_Modes.c:12:20:Pause_Tick	1
+../Core/Src/Power_Modes.c:20:20:Resume_Tick	1
+../Core/Src/Power_Modes.c:29:6:Sleep_Mode	1
+../Core/Src/Power_Modes.c:45:6:Stop_Mode	1
+../Core/Src/Power_Modes.c:68:6:Standby_Mode	1

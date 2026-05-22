@@ -1,0 +1,62 @@
+2025-11-06 08:31:21,483 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:31:27,114 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:51:44,158 [ERROR] ConfigurationRetriever:142 - IOException on connection: Read timed out
+2025-11-06 08:51:46,162 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:51:48,169 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:51:50,260 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:51:52,264 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:51:54,266 [ERROR] ConfigurationRetriever:142 - IOException on connection: Connect timed out
+2025-11-06 08:57:32,703 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:57:33,746 [INFO] WebApp:191 - Connection restablished
+2025-11-06 08:57:43,517 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:57:51,764 [INFO] WebApp:191 - Connection restablished
+2025-11-06 08:57:55,194 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:57:55,548 [INFO] WebApp:191 - Connection restablished
+2025-11-06 08:58:25,673 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:58:27,355 [INFO] WebApp:191 - Connection restablished
+2025-11-06 08:58:57,711 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:58:57,967 [INFO] WebApp:191 - Connection restablished
+2025-11-06 08:59:42,209 [INFO] WebApp:194 - Connection lost
+2025-11-06 08:59:43,030 [INFO] WebApp:191 - Connection restablished
+2025-11-06 09:23:11,959 [INFO] WebApp:194 - Connection lost
+2025-11-06 09:23:12,707 [INFO] WebApp:191 - Connection restablished
+2025-11-06 09:23:21,196 [INFO] WebApp:194 - Connection lost
+2025-11-06 09:23:23,294 [INFO] WebApp:191 - Connection restablished
+2025-11-06 09:55:04,246 [INFO] WebApp:194 - Connection lost
+2025-11-06 09:55:13,870 [INFO] WebApp:191 - Connection restablished
+2025-11-06 09:56:59,879 [INFO] WebApp:194 - Connection lost
+2025-11-06 09:57:00,679 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:11:02,844 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:11:47,217 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:11:49,524 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:11:49,784 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:13:22,897 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:13:23,994 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:34:39,715 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:34:45,935 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:34:48,526 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:34:48,807 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:36:31,918 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:36:33,338 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:40:04,415 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:40:21,849 [INFO] WebApp:191 - Connection restablished
+2025-11-06 10:40:22,505 [INFO] WebApp:194 - Connection lost
+2025-11-06 10:40:23,234 [INFO] WebApp:191 - Connection restablished
+2025-11-06 11:25:07,725 [INFO] WebApp:194 - Connection lost
+2025-11-06 11:25:08,651 [INFO] WebApp:191 - Connection restablished
+2025-11-06 11:25:09,913 [INFO] WebApp:194 - Connection lost
+2025-11-06 11:25:10,183 [INFO] WebApp:191 - Connection restablished
+2025-11-06 15:13:09,969 [INFO] WebApp:194 - Connection lost
+2025-11-06 15:13:33,327 [INFO] WebApp:191 - Connection restablished
+2025-11-06 16:26:06,858 [INFO] WebApp:194 - Connection lost
+2025-11-06 16:26:07,337 [INFO] WebApp:191 - Connection restablished
+2025-11-06 16:26:09,239 [INFO] WebApp:194 - Connection lost
+2025-11-06 16:26:09,506 [INFO] WebApp:191 - Connection restablished
+2025-11-06 16:26:12,240 [INFO] WebApp:194 - Connection lost
+2025-11-06 16:26:12,455 [INFO] WebApp:191 - Connection restablished
+2025-11-06 16:27:56,878 [INFO] WebApp:194 - Connection lost
+2025-11-06 16:27:57,218 [INFO] WebApp:191 - Connection restablished
+2025-11-06 18:15:58,228 [INFO] WebApp:194 - Connection lost
+2025-11-06 18:15:58,828 [INFO] WebApp:191 - Connection restablished
+2025-11-06 18:19:22,074 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 
+2025-11-06 18:19:22,074 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 

@@ -1,0 +1,2 @@
+../Core/Src/heartbeat.c:3:6:Heartbeat_Init	1
+../Core/Src/heartbeat.c:12:6:Heartbeat_DoBeat	1

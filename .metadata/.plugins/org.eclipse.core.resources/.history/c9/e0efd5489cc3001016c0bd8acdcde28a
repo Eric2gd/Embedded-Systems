@@ -1,0 +1,19 @@
+#include "stm32f0xx.h"
+#include "adc.h"
+#include <stdio.h>
+
+void delay(volatile uint32_t t)
+{
+    while (t--) __asm__("nop");
+}
+
+int main(void)
+{
+    setupADC();
+
+    while (1)
+    {
+        printf("POT = %d | LDR = %d\n", potValue, ldrValue);
+        delay(1000000);
+    }
+}

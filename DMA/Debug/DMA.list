@@ -1,0 +1,823 @@
+
+DMA.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   000000bc  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         000003e0  080000bc  080000bc  000010bc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  0800049c  0800049c  0000209c  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  0800049c  0800049c  0000209c  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  0800049c  0800049c  0000209c  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  0800049c  0800049c  0000209c  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  0800049c  0800049c  0000149c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  080004a0  080004a0  000014a0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         0000009c  20000000  080004a4  00002000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          00000020  2000009c  08000540  0000209c  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000604  200000bc  08000540  000020bc  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000028  00000000  00000000  0000209c  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   000010f5  00000000  00000000  000020c4  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 000005f3  00000000  00000000  000031b9  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 000001b0  00000000  00000000  000037b0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 0000012d  00000000  00000000  00003960  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  00019895  00000000  00000000  00003a8d  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   00002383  00000000  00000000  0001d322  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    0009e3a0  00000000  00000000  0001f6a5  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  000bda45  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  0000049c  00000000  00000000  000bda88  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 0000005e  00000000  00000000  000bdf24  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+080000bc <__do_global_dtors_aux>:
+ 80000bc:	b510      	push	{r4, lr}
+ 80000be:	4c06      	ldr	r4, [pc, #24]	@ (80000d8 <__do_global_dtors_aux+0x1c>)
+ 80000c0:	7823      	ldrb	r3, [r4, #0]
+ 80000c2:	2b00      	cmp	r3, #0
+ 80000c4:	d107      	bne.n	80000d6 <__do_global_dtors_aux+0x1a>
+ 80000c6:	4b05      	ldr	r3, [pc, #20]	@ (80000dc <__do_global_dtors_aux+0x20>)
+ 80000c8:	2b00      	cmp	r3, #0
+ 80000ca:	d002      	beq.n	80000d2 <__do_global_dtors_aux+0x16>
+ 80000cc:	4804      	ldr	r0, [pc, #16]	@ (80000e0 <__do_global_dtors_aux+0x24>)
+ 80000ce:	e000      	b.n	80000d2 <__do_global_dtors_aux+0x16>
+ 80000d0:	bf00      	nop
+ 80000d2:	2301      	movs	r3, #1
+ 80000d4:	7023      	strb	r3, [r4, #0]
+ 80000d6:	bd10      	pop	{r4, pc}
+ 80000d8:	2000009c 	.word	0x2000009c
+ 80000dc:	00000000 	.word	0x00000000
+ 80000e0:	08000484 	.word	0x08000484
+
+080000e4 <frame_dummy>:
+ 80000e4:	4b04      	ldr	r3, [pc, #16]	@ (80000f8 <frame_dummy+0x14>)
+ 80000e6:	b510      	push	{r4, lr}
+ 80000e8:	2b00      	cmp	r3, #0
+ 80000ea:	d003      	beq.n	80000f4 <frame_dummy+0x10>
+ 80000ec:	4903      	ldr	r1, [pc, #12]	@ (80000fc <frame_dummy+0x18>)
+ 80000ee:	4804      	ldr	r0, [pc, #16]	@ (8000100 <frame_dummy+0x1c>)
+ 80000f0:	e000      	b.n	80000f4 <frame_dummy+0x10>
+ 80000f2:	bf00      	nop
+ 80000f4:	bd10      	pop	{r4, pc}
+ 80000f6:	46c0      	nop			@ (mov r8, r8)
+ 80000f8:	00000000 	.word	0x00000000
+ 80000fc:	200000a0 	.word	0x200000a0
+ 8000100:	08000484 	.word	0x08000484
+
+08000104 <__NVIC_EnableIRQ>:
+  \details Enables a device specific interrupt in the NVIC interrupt controller.
+  \param [in]      IRQn  Device specific interrupt number.
+  \note    IRQn must not be negative.
+ */
+__STATIC_INLINE void __NVIC_EnableIRQ(IRQn_Type IRQn)
+{
+ 8000104:	b580      	push	{r7, lr}
+ 8000106:	b082      	sub	sp, #8
+ 8000108:	af00      	add	r7, sp, #0
+ 800010a:	0002      	movs	r2, r0
+ 800010c:	1dfb      	adds	r3, r7, #7
+ 800010e:	701a      	strb	r2, [r3, #0]
+  if ((int32_t)(IRQn) >= 0)
+ 8000110:	1dfb      	adds	r3, r7, #7
+ 8000112:	781b      	ldrb	r3, [r3, #0]
+ 8000114:	2b7f      	cmp	r3, #127	@ 0x7f
+ 8000116:	d809      	bhi.n	800012c <__NVIC_EnableIRQ+0x28>
+  {
+    NVIC->ISER[0U] = (uint32_t)(1UL << (((uint32_t)IRQn) & 0x1FUL));
+ 8000118:	1dfb      	adds	r3, r7, #7
+ 800011a:	781b      	ldrb	r3, [r3, #0]
+ 800011c:	001a      	movs	r2, r3
+ 800011e:	231f      	movs	r3, #31
+ 8000120:	401a      	ands	r2, r3
+ 8000122:	4b04      	ldr	r3, [pc, #16]	@ (8000134 <__NVIC_EnableIRQ+0x30>)
+ 8000124:	2101      	movs	r1, #1
+ 8000126:	4091      	lsls	r1, r2
+ 8000128:	000a      	movs	r2, r1
+ 800012a:	601a      	str	r2, [r3, #0]
+  }
+}
+ 800012c:	46c0      	nop			@ (mov r8, r8)
+ 800012e:	46bd      	mov	sp, r7
+ 8000130:	b002      	add	sp, #8
+ 8000132:	bd80      	pop	{r7, pc}
+ 8000134:	e000e100 	.word	0xe000e100
+
+08000138 <main>:
+		"The wind came along and blew them in again "
+		"Poor old Michael Finnegan\n";
+
+int g_start_new_transfer=1;
+
+int main(){
+ 8000138:	b580      	push	{r7, lr}
+ 800013a:	b082      	sub	sp, #8
+ 800013c:	af00      	add	r7, sp, #0
+
+	configure_PA2();
+ 800013e:	f000 f811 	bl	8000164 <configure_PA2>
+	configure_DMA();		//testing sequence of function calls
+ 8000142:	f000 f86d 	bl	8000220 <configure_DMA>
+	configure_UART();
+ 8000146:	f000 f83f 	bl	80001c8 <configure_UART>
+
+	int num_bytes=sizeof(buff);
+ 800014a:	2393      	movs	r3, #147	@ 0x93
+ 800014c:	607b      	str	r3, [r7, #4]
+
+	while(1){
+		setup_DMA_copy((uint32_t)buff, (uint32_t)&USART2->TDR, num_bytes );
+ 800014e:	4b03      	ldr	r3, [pc, #12]	@ (800015c <main+0x24>)
+ 8000150:	687a      	ldr	r2, [r7, #4]
+ 8000152:	4903      	ldr	r1, [pc, #12]	@ (8000160 <main+0x28>)
+ 8000154:	0018      	movs	r0, r3
+ 8000156:	f000 f87d 	bl	8000254 <setup_DMA_copy>
+ 800015a:	e7f8      	b.n	800014e <main+0x16>
+ 800015c:	20000000 	.word	0x20000000
+ 8000160:	40004428 	.word	0x40004428
+
+08000164 <configure_PA2>:
+		//nb: above fxn runs conditionally even though called often.
+	}
+}
+
+
+void configure_PA2(){		//to configure  PA2 (TX)
+ 8000164:	b580      	push	{r7, lr}
+ 8000166:	af00      	add	r7, sp, #0
+	//enable GPIOA clock
+	RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+ 8000168:	4b15      	ldr	r3, [pc, #84]	@ (80001c0 <configure_PA2+0x5c>)
+ 800016a:	695a      	ldr	r2, [r3, #20]
+ 800016c:	4b14      	ldr	r3, [pc, #80]	@ (80001c0 <configure_PA2+0x5c>)
+ 800016e:	2180      	movs	r1, #128	@ 0x80
+ 8000170:	0289      	lsls	r1, r1, #10
+ 8000172:	430a      	orrs	r2, r1
+ 8000174:	615a      	str	r2, [r3, #20]
+	//set up PA2 as UART in TX mode
+	GPIOA->MODER&= ~GPIO_MODER_MODER2_0;
+ 8000176:	2390      	movs	r3, #144	@ 0x90
+ 8000178:	05db      	lsls	r3, r3, #23
+ 800017a:	681a      	ldr	r2, [r3, #0]
+ 800017c:	2390      	movs	r3, #144	@ 0x90
+ 800017e:	05db      	lsls	r3, r3, #23
+ 8000180:	2110      	movs	r1, #16
+ 8000182:	438a      	bics	r2, r1
+ 8000184:	601a      	str	r2, [r3, #0]
+	GPIOA->MODER|= GPIO_MODER_MODER2_1;		//set to 10 as Alt function
+ 8000186:	2390      	movs	r3, #144	@ 0x90
+ 8000188:	05db      	lsls	r3, r3, #23
+ 800018a:	681a      	ldr	r2, [r3, #0]
+ 800018c:	2390      	movs	r3, #144	@ 0x90
+ 800018e:	05db      	lsls	r3, r3, #23
+ 8000190:	2120      	movs	r1, #32
+ 8000192:	430a      	orrs	r2, r1
+ 8000194:	601a      	str	r2, [r3, #0]
+	GPIOA->AFR[0] &= ~GPIO_AFRL_AFSEL2_Msk;			//clear field for PA2
+ 8000196:	2390      	movs	r3, #144	@ 0x90
+ 8000198:	05db      	lsls	r3, r3, #23
+ 800019a:	6a1a      	ldr	r2, [r3, #32]
+ 800019c:	2390      	movs	r3, #144	@ 0x90
+ 800019e:	05db      	lsls	r3, r3, #23
+ 80001a0:	4908      	ldr	r1, [pc, #32]	@ (80001c4 <configure_PA2+0x60>)
+ 80001a2:	400a      	ands	r2, r1
+ 80001a4:	621a      	str	r2, [r3, #32]
+	GPIOA->AFR[0] |= (1<< GPIO_AFRL_AFSEL2_Pos);	//set to alt 1
+ 80001a6:	2390      	movs	r3, #144	@ 0x90
+ 80001a8:	05db      	lsls	r3, r3, #23
+ 80001aa:	6a1a      	ldr	r2, [r3, #32]
+ 80001ac:	2390      	movs	r3, #144	@ 0x90
+ 80001ae:	05db      	lsls	r3, r3, #23
+ 80001b0:	2180      	movs	r1, #128	@ 0x80
+ 80001b2:	0049      	lsls	r1, r1, #1
+ 80001b4:	430a      	orrs	r2, r1
+ 80001b6:	621a      	str	r2, [r3, #32]
+}
+ 80001b8:	46c0      	nop			@ (mov r8, r8)
+ 80001ba:	46bd      	mov	sp, r7
+ 80001bc:	bd80      	pop	{r7, pc}
+ 80001be:	46c0      	nop			@ (mov r8, r8)
+ 80001c0:	40021000 	.word	0x40021000
+ 80001c4:	fffff0ff 	.word	0xfffff0ff
+
+080001c8 <configure_UART>:
+
+void configure_UART(){	//configure TX,RX
+ 80001c8:	b580      	push	{r7, lr}
+ 80001ca:	b082      	sub	sp, #8
+ 80001cc:	af00      	add	r7, sp, #0
+	//turn on the UART clock
+	RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+ 80001ce:	4b11      	ldr	r3, [pc, #68]	@ (8000214 <configure_UART+0x4c>)
+ 80001d0:	69da      	ldr	r2, [r3, #28]
+ 80001d2:	4b10      	ldr	r3, [pc, #64]	@ (8000214 <configure_UART+0x4c>)
+ 80001d4:	2180      	movs	r1, #128	@ 0x80
+ 80001d6:	0289      	lsls	r1, r1, #10
+ 80001d8:	430a      	orrs	r2, r1
+ 80001da:	61da      	str	r2, [r3, #28]
+
+	//configure for Tx:  9600, 8N1
+	int USARTDIV=0x341; //8000000/(9600);		//0x341
+ 80001dc:	4b0e      	ldr	r3, [pc, #56]	@ (8000218 <configure_UART+0x50>)
+ 80001de:	607b      	str	r3, [r7, #4]
+	USART2->BRR=USARTDIV;
+ 80001e0:	4b0e      	ldr	r3, [pc, #56]	@ (800021c <configure_UART+0x54>)
+ 80001e2:	687a      	ldr	r2, [r7, #4]
+ 80001e4:	60da      	str	r2, [r3, #12]
+
+
+	//----------------ENABLE DMA-----------------------
+	//Todo 1: enable DMA for transmitter, hint: see USART2 contol register
+	USART2->CR3 |= USART_CR3_DMAT;
+ 80001e6:	4b0d      	ldr	r3, [pc, #52]	@ (800021c <configure_UART+0x54>)
+ 80001e8:	689a      	ldr	r2, [r3, #8]
+ 80001ea:	4b0c      	ldr	r3, [pc, #48]	@ (800021c <configure_UART+0x54>)
+ 80001ec:	2180      	movs	r1, #128	@ 0x80
+ 80001ee:	430a      	orrs	r2, r1
+ 80001f0:	609a      	str	r2, [r3, #8]
+
+	USART2->CR1 |=USART_CR1_TE;	//enable tx
+ 80001f2:	4b0a      	ldr	r3, [pc, #40]	@ (800021c <configure_UART+0x54>)
+ 80001f4:	681a      	ldr	r2, [r3, #0]
+ 80001f6:	4b09      	ldr	r3, [pc, #36]	@ (800021c <configure_UART+0x54>)
+ 80001f8:	2108      	movs	r1, #8
+ 80001fa:	430a      	orrs	r2, r1
+ 80001fc:	601a      	str	r2, [r3, #0]
+	USART2->CR1 |=USART_CR1_UE;  //enable UART
+ 80001fe:	4b07      	ldr	r3, [pc, #28]	@ (800021c <configure_UART+0x54>)
+ 8000200:	681a      	ldr	r2, [r3, #0]
+ 8000202:	4b06      	ldr	r3, [pc, #24]	@ (800021c <configure_UART+0x54>)
+ 8000204:	2101      	movs	r1, #1
+ 8000206:	430a      	orrs	r2, r1
+ 8000208:	601a      	str	r2, [r3, #0]
+	//not using any interrupts on USART
+
+}
+ 800020a:	46c0      	nop			@ (mov r8, r8)
+ 800020c:	46bd      	mov	sp, r7
+ 800020e:	b002      	add	sp, #8
+ 8000210:	bd80      	pop	{r7, pc}
+ 8000212:	46c0      	nop			@ (mov r8, r8)
+ 8000214:	40021000 	.word	0x40021000
+ 8000218:	00000341 	.word	0x00000341
+ 800021c:	40004400 	.word	0x40004400
+
+08000220 <configure_DMA>:
+
+
+void configure_DMA(){
+ 8000220:	b580      	push	{r7, lr}
+ 8000222:	af00      	add	r7, sp, #0
+	RCC->AHBENR |=RCC_AHBENR_DMA1EN;		//bit 0, enable DMA1
+ 8000224:	4b09      	ldr	r3, [pc, #36]	@ (800024c <configure_DMA+0x2c>)
+ 8000226:	695a      	ldr	r2, [r3, #20]
+ 8000228:	4b08      	ldr	r3, [pc, #32]	@ (800024c <configure_DMA+0x2c>)
+ 800022a:	2101      	movs	r1, #1
+ 800022c:	430a      	orrs	r2, r1
+ 800022e:	615a      	str	r2, [r3, #20]
+	//TODo 2: clear all channel 2 flags (on DMA1). Transfer error, Half Trans, Trans Complete ,Global Int
+	DMA1->IFCR |= DMA_IFCR_CGIF2;
+ 8000230:	4b07      	ldr	r3, [pc, #28]	@ (8000250 <configure_DMA+0x30>)
+ 8000232:	685a      	ldr	r2, [r3, #4]
+ 8000234:	4b06      	ldr	r3, [pc, #24]	@ (8000250 <configure_DMA+0x30>)
+ 8000236:	2110      	movs	r1, #16
+ 8000238:	430a      	orrs	r2, r1
+ 800023a:	605a      	str	r2, [r3, #4]
+
+	NVIC_EnableIRQ(DMA1_Ch2_3_DMA2_Ch1_2_IRQn);//enable interrupts on DMA
+ 800023c:	200a      	movs	r0, #10
+ 800023e:	f7ff ff61 	bl	8000104 <__NVIC_EnableIRQ>
+  \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+           Can only be executed in Privileged modes.
+ */
+__STATIC_FORCEINLINE void __enable_irq(void)
+{
+  __ASM volatile ("cpsie i" : : : "memory");
+ 8000242:	b662      	cpsie	i
+}
+ 8000244:	46c0      	nop			@ (mov r8, r8)
+	__enable_irq();				//enable system-wide IRQs
+
+}
+ 8000246:	46c0      	nop			@ (mov r8, r8)
+ 8000248:	46bd      	mov	sp, r7
+ 800024a:	bd80      	pop	{r7, pc}
+ 800024c:	40021000 	.word	0x40021000
+ 8000250:	40020000 	.word	0x40020000
+
+08000254 <setup_DMA_copy>:
+void setup_DMA_copy(uint32_t src, uint32_t dest, int num_bytes ){
+ 8000254:	b580      	push	{r7, lr}
+ 8000256:	b086      	sub	sp, #24
+ 8000258:	af00      	add	r7, sp, #0
+ 800025a:	60f8      	str	r0, [r7, #12]
+ 800025c:	60b9      	str	r1, [r7, #8]
+ 800025e:	607a      	str	r2, [r7, #4]
+	if (g_start_new_transfer){
+ 8000260:	4b32      	ldr	r3, [pc, #200]	@ (800032c <setup_DMA_copy+0xd8>)
+ 8000262:	681b      	ldr	r3, [r3, #0]
+ 8000264:	2b00      	cmp	r3, #0
+ 8000266:	d05c      	beq.n	8000322 <setup_DMA_copy+0xce>
+		//TODO: 3: configure for channel 2 in CSELR
+		volatile uint32_t *DMA1_CSELR = (volatile uint32_t *)(DMA1_BASE + 0xA8);
+ 8000268:	4b31      	ldr	r3, [pc, #196]	@ (8000330 <setup_DMA_copy+0xdc>)
+ 800026a:	617b      	str	r3, [r7, #20]
+		*DMA1_CSELR &= ~(0xF << 4);
+ 800026c:	697b      	ldr	r3, [r7, #20]
+ 800026e:	681b      	ldr	r3, [r3, #0]
+ 8000270:	22f0      	movs	r2, #240	@ 0xf0
+ 8000272:	4393      	bics	r3, r2
+ 8000274:	001a      	movs	r2, r3
+ 8000276:	697b      	ldr	r3, [r7, #20]
+ 8000278:	601a      	str	r2, [r3, #0]
+		*DMA1_CSELR |= (2 << 4);
+ 800027a:	697b      	ldr	r3, [r7, #20]
+ 800027c:	681b      	ldr	r3, [r3, #0]
+ 800027e:	2220      	movs	r2, #32
+ 8000280:	431a      	orrs	r2, r3
+ 8000282:	697b      	ldr	r3, [r7, #20]
+ 8000284:	601a      	str	r2, [r3, #0]
+
+		//clear tx complete interrupt (because of previous calls)
+		USART2->ICR|= USART_ICR_TCCF;		//clear tx complete flag[Note to self: works w/o this]
+ 8000286:	4b2b      	ldr	r3, [pc, #172]	@ (8000334 <setup_DMA_copy+0xe0>)
+ 8000288:	6a1a      	ldr	r2, [r3, #32]
+ 800028a:	4b2a      	ldr	r3, [pc, #168]	@ (8000334 <setup_DMA_copy+0xe0>)
+ 800028c:	2140      	movs	r1, #64	@ 0x40
+ 800028e:	430a      	orrs	r2, r1
+ 8000290:	621a      	str	r2, [r3, #32]
+		//this function is called repeatedly.
+		//TODO 4: need to disable DMA1 channel 2 before configuring..
+		DMA1_Channel2->CCR &= ~DMA_CCR_EN;
+ 8000292:	4b29      	ldr	r3, [pc, #164]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 8000294:	681a      	ldr	r2, [r3, #0]
+ 8000296:	4b28      	ldr	r3, [pc, #160]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 8000298:	2101      	movs	r1, #1
+ 800029a:	438a      	bics	r2, r1
+ 800029c:	601a      	str	r2, [r3, #0]
+
+		while (DMA1_Channel2->CCR & DMA_CCR_EN){}//wait till it is diabled.
+ 800029e:	46c0      	nop			@ (mov r8, r8)
+ 80002a0:	4b25      	ldr	r3, [pc, #148]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002a2:	681b      	ldr	r3, [r3, #0]
+ 80002a4:	2201      	movs	r2, #1
+ 80002a6:	4013      	ands	r3, r2
+ 80002a8:	d1fa      	bne.n	80002a0 <setup_DMA_copy+0x4c>
+		DMA1->IFCR |=DMA_IFCR_CGIF2;//	clear general flag to clear all others. <<<<<<<<<<<<<<<<<
+ 80002aa:	4b24      	ldr	r3, [pc, #144]	@ (800033c <setup_DMA_copy+0xe8>)
+ 80002ac:	685a      	ldr	r2, [r3, #4]
+ 80002ae:	4b23      	ldr	r3, [pc, #140]	@ (800033c <setup_DMA_copy+0xe8>)
+ 80002b0:	2110      	movs	r1, #16
+ 80002b2:	430a      	orrs	r2, r1
+ 80002b4:	605a      	str	r2, [r3, #4]
+		//TODO 5:
+		//a: specify desintation address
+		DMA1_Channel2->CPAR = dest;
+ 80002b6:	4b20      	ldr	r3, [pc, #128]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002b8:	68ba      	ldr	r2, [r7, #8]
+ 80002ba:	609a      	str	r2, [r3, #8]
+
+		//b: source address
+		DMA1_Channel2->CMAR = src;
+ 80002bc:	4b1e      	ldr	r3, [pc, #120]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002be:	68fa      	ldr	r2, [r7, #12]
+ 80002c0:	60da      	str	r2, [r3, #12]
+
+		//c: num of bytes to copy
+		DMA1_Channel2->CNDTR = num_bytes;
+ 80002c2:	4b1d      	ldr	r3, [pc, #116]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002c4:	687a      	ldr	r2, [r7, #4]
+ 80002c6:	605a      	str	r2, [r3, #4]
+
+		//d: direction of copy (from mem to peripheral)
+		DMA1_Channel2->CCR |= DMA_CCR_DIR;
+ 80002c8:	4b1b      	ldr	r3, [pc, #108]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002ca:	681a      	ldr	r2, [r3, #0]
+ 80002cc:	4b1a      	ldr	r3, [pc, #104]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002ce:	2110      	movs	r1, #16
+ 80002d0:	430a      	orrs	r2, r1
+ 80002d2:	601a      	str	r2, [r3, #0]
+
+		//e: increase memmory address on each dma copy event
+		DMA1_Channel2->CCR |= DMA_CCR_MINC;
+ 80002d4:	4b18      	ldr	r3, [pc, #96]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002d6:	681a      	ldr	r2, [r3, #0]
+ 80002d8:	4b17      	ldr	r3, [pc, #92]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002da:	2180      	movs	r1, #128	@ 0x80
+ 80002dc:	430a      	orrs	r2, r1
+ 80002de:	601a      	str	r2, [r3, #0]
+
+		//f: copy one byte at a time
+		DMA1_Channel2->CCR &= ~DMA_CCR_MSIZE;
+ 80002e0:	4b15      	ldr	r3, [pc, #84]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002e2:	681a      	ldr	r2, [r3, #0]
+ 80002e4:	4b14      	ldr	r3, [pc, #80]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002e6:	4916      	ldr	r1, [pc, #88]	@ (8000340 <setup_DMA_copy+0xec>)
+ 80002e8:	400a      	ands	r2, r1
+ 80002ea:	601a      	str	r2, [r3, #0]
+		DMA1_Channel2->CCR &= ~DMA_CCR_PSIZE;
+ 80002ec:	4b12      	ldr	r3, [pc, #72]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002ee:	681a      	ldr	r2, [r3, #0]
+ 80002f0:	4b11      	ldr	r3, [pc, #68]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002f2:	4914      	ldr	r1, [pc, #80]	@ (8000344 <setup_DMA_copy+0xf0>)
+ 80002f4:	400a      	ands	r2, r1
+ 80002f6:	601a      	str	r2, [r3, #0]
+
+
+		DMA1_Channel2->CCR  |=DMA_CCR_TCIE;		//enable transfer complete int.
+ 80002f8:	4b0f      	ldr	r3, [pc, #60]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002fa:	681a      	ldr	r2, [r3, #0]
+ 80002fc:	4b0e      	ldr	r3, [pc, #56]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 80002fe:	2102      	movs	r1, #2
+ 8000300:	430a      	orrs	r2, r1
+ 8000302:	601a      	str	r2, [r3, #0]
+		DMA1_Channel2->CCR  |=DMA_CCR_TEIE;		//enable transfer error int.
+ 8000304:	4b0c      	ldr	r3, [pc, #48]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 8000306:	681a      	ldr	r2, [r3, #0]
+ 8000308:	4b0b      	ldr	r3, [pc, #44]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 800030a:	2108      	movs	r1, #8
+ 800030c:	430a      	orrs	r2, r1
+ 800030e:	601a      	str	r2, [r3, #0]
+
+		DMA1_Channel2->CCR |= DMA_CCR_EN;
+ 8000310:	4b09      	ldr	r3, [pc, #36]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 8000312:	681a      	ldr	r2, [r3, #0]
+ 8000314:	4b08      	ldr	r3, [pc, #32]	@ (8000338 <setup_DMA_copy+0xe4>)
+ 8000316:	2101      	movs	r1, #1
+ 8000318:	430a      	orrs	r2, r1
+ 800031a:	601a      	str	r2, [r3, #0]
+		g_start_new_transfer=0;		//do not send a new tx until DMA completed
+ 800031c:	4b03      	ldr	r3, [pc, #12]	@ (800032c <setup_DMA_copy+0xd8>)
+ 800031e:	2200      	movs	r2, #0
+ 8000320:	601a      	str	r2, [r3, #0]
+	}
+}
+ 8000322:	46c0      	nop			@ (mov r8, r8)
+ 8000324:	46bd      	mov	sp, r7
+ 8000326:	b006      	add	sp, #24
+ 8000328:	bd80      	pop	{r7, pc}
+ 800032a:	46c0      	nop			@ (mov r8, r8)
+ 800032c:	20000094 	.word	0x20000094
+ 8000330:	400200a8 	.word	0x400200a8
+ 8000334:	40004400 	.word	0x40004400
+ 8000338:	4002001c 	.word	0x4002001c
+ 800033c:	40020000 	.word	0x40020000
+ 8000340:	fffff3ff 	.word	0xfffff3ff
+ 8000344:	fffffcff 	.word	0xfffffcff
+
+08000348 <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler>:
+
+
+
+void DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler(){
+ 8000348:	b580      	push	{r7, lr}
+ 800034a:	af00      	add	r7, sp, #0
+//usart2 is set to CH2 on DMA1
+	if (DMA1->ISR & DMA_ISR_TCIF2){	//channel4 transmission complete?
+ 800034c:	4b0b      	ldr	r3, [pc, #44]	@ (800037c <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x34>)
+ 800034e:	681b      	ldr	r3, [r3, #0]
+ 8000350:	2220      	movs	r2, #32
+ 8000352:	4013      	ands	r3, r2
+ 8000354:	d00e      	beq.n	8000374 <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x2c>
+		//clear the interrupts
+		DMA1->IFCR |= DMA_IFCR_CGIF2;//clear global flag to clear all the flags
+ 8000356:	4b09      	ldr	r3, [pc, #36]	@ (800037c <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x34>)
+ 8000358:	685a      	ldr	r2, [r3, #4]
+ 800035a:	4b08      	ldr	r3, [pc, #32]	@ (800037c <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x34>)
+ 800035c:	2110      	movs	r1, #16
+ 800035e:	430a      	orrs	r2, r1
+ 8000360:	605a      	str	r2, [r3, #4]
+		DMA1_Channel2->CCR &=~DMA_CCR_TCIE;//disable transmit complete interrupts. bc its finsihed
+ 8000362:	4b07      	ldr	r3, [pc, #28]	@ (8000380 <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x38>)
+ 8000364:	681a      	ldr	r2, [r3, #0]
+ 8000366:	4b06      	ldr	r3, [pc, #24]	@ (8000380 <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x38>)
+ 8000368:	2102      	movs	r1, #2
+ 800036a:	438a      	bics	r2, r1
+ 800036c:	601a      	str	r2, [r3, #0]
+		g_start_new_transfer=1;		//can start a new transfer now
+ 800036e:	4b05      	ldr	r3, [pc, #20]	@ (8000384 <DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler+0x3c>)
+ 8000370:	2201      	movs	r2, #1
+ 8000372:	601a      	str	r2, [r3, #0]
+	}
+}
+ 8000374:	46c0      	nop			@ (mov r8, r8)
+ 8000376:	46bd      	mov	sp, r7
+ 8000378:	bd80      	pop	{r7, pc}
+ 800037a:	46c0      	nop			@ (mov r8, r8)
+ 800037c:	40020000 	.word	0x40020000
+ 8000380:	4002001c 	.word	0x4002001c
+ 8000384:	20000094 	.word	0x20000094
+
+08000388 <NMI_Handler>:
+/******************************************************************************/
+/**
+  * @brief This function handles Non maskable interrupt.
+  */
+void NMI_Handler(void)
+{
+ 8000388:	b580      	push	{r7, lr}
+ 800038a:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
+
+  /* USER CODE END NonMaskableInt_IRQn 0 */
+  /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
+   while (1)
+ 800038c:	46c0      	nop			@ (mov r8, r8)
+ 800038e:	e7fd      	b.n	800038c <NMI_Handler+0x4>
+
+08000390 <HardFault_Handler>:
+
+/**
+  * @brief This function handles Hard fault interrupt.
+  */
+void HardFault_Handler(void)
+{
+ 8000390:	b580      	push	{r7, lr}
+ 8000392:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN HardFault_IRQn 0 */
+
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+ 8000394:	46c0      	nop			@ (mov r8, r8)
+ 8000396:	e7fd      	b.n	8000394 <HardFault_Handler+0x4>
+
+08000398 <SVC_Handler>:
+
+/**
+  * @brief This function handles System service call via SWI instruction.
+  */
+void SVC_Handler(void)
+{
+ 8000398:	b580      	push	{r7, lr}
+ 800039a:	af00      	add	r7, sp, #0
+
+  /* USER CODE END SVC_IRQn 0 */
+  /* USER CODE BEGIN SVC_IRQn 1 */
+
+  /* USER CODE END SVC_IRQn 1 */
+}
+ 800039c:	46c0      	nop			@ (mov r8, r8)
+ 800039e:	46bd      	mov	sp, r7
+ 80003a0:	bd80      	pop	{r7, pc}
+
+080003a2 <PendSV_Handler>:
+
+/**
+  * @brief This function handles Pendable request for system service.
+  */
+void PendSV_Handler(void)
+{
+ 80003a2:	b580      	push	{r7, lr}
+ 80003a4:	af00      	add	r7, sp, #0
+
+  /* USER CODE END PendSV_IRQn 0 */
+  /* USER CODE BEGIN PendSV_IRQn 1 */
+
+  /* USER CODE END PendSV_IRQn 1 */
+}
+ 80003a6:	46c0      	nop			@ (mov r8, r8)
+ 80003a8:	46bd      	mov	sp, r7
+ 80003aa:	bd80      	pop	{r7, pc}
+
+080003ac <SysTick_Handler>:
+
+/**
+  * @brief This function handles System tick timer.
+  */
+void SysTick_Handler(void)
+{
+ 80003ac:	b580      	push	{r7, lr}
+ 80003ae:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN SysTick_IRQn 0 */
+
+  /* USER CODE END SysTick_IRQn 0 */
+  HAL_IncTick();
+ 80003b0:	f000 f832 	bl	8000418 <HAL_IncTick>
+  /* USER CODE BEGIN SysTick_IRQn 1 */
+
+  /* USER CODE END SysTick_IRQn 1 */
+}
+ 80003b4:	46c0      	nop			@ (mov r8, r8)
+ 80003b6:	46bd      	mov	sp, r7
+ 80003b8:	bd80      	pop	{r7, pc}
+
+080003ba <SystemInit>:
+  * @brief  Setup the microcontroller system
+  * @param  None
+  * @retval None
+  */
+void SystemInit(void)
+{
+ 80003ba:	b580      	push	{r7, lr}
+ 80003bc:	af00      	add	r7, sp, #0
+                         before branch to main program. This call is made inside
+                         the "startup_stm32f0xx.s" file.
+                         User can setups the default system clock (System clock source, PLL Multiplier
+                         and Divider factors, AHB/APBx prescalers and Flash settings).
+   */
+}
+ 80003be:	46c0      	nop			@ (mov r8, r8)
+ 80003c0:	46bd      	mov	sp, r7
+ 80003c2:	bd80      	pop	{r7, pc}
+
+080003c4 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 80003c4:	480d      	ldr	r0, [pc, #52]	@ (80003fc <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 80003c6:	4685      	mov	sp, r0
+  
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 80003c8:	f7ff fff7 	bl	80003ba <SystemInit>
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 80003cc:	480c      	ldr	r0, [pc, #48]	@ (8000400 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 80003ce:	490d      	ldr	r1, [pc, #52]	@ (8000404 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 80003d0:	4a0d      	ldr	r2, [pc, #52]	@ (8000408 <LoopForever+0xe>)
+  movs r3, #0
+ 80003d2:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 80003d4:	e002      	b.n	80003dc <LoopCopyDataInit>
+
+080003d6 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 80003d6:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 80003d8:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 80003da:	3304      	adds	r3, #4
+
+080003dc <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 80003dc:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 80003de:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 80003e0:	d3f9      	bcc.n	80003d6 <CopyDataInit>
+  
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 80003e2:	4a0a      	ldr	r2, [pc, #40]	@ (800040c <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 80003e4:	4c0a      	ldr	r4, [pc, #40]	@ (8000410 <LoopForever+0x16>)
+  movs r3, #0
+ 80003e6:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80003e8:	e001      	b.n	80003ee <LoopFillZerobss>
+
+080003ea <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80003ea:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 80003ec:	3204      	adds	r2, #4
+
+080003ee <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 80003ee:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 80003f0:	d3fb      	bcc.n	80003ea <FillZerobss>
+
+/* Call static constructors */
+  bl __libc_init_array
+ 80003f2:	f000 f823 	bl	800043c <__libc_init_array>
+/* Call the application's entry point.*/
+  bl main
+ 80003f6:	f7ff fe9f 	bl	8000138 <main>
+
+080003fa <LoopForever>:
+
+LoopForever:
+    b LoopForever
+ 80003fa:	e7fe      	b.n	80003fa <LoopForever>
+  ldr   r0, =_estack
+ 80003fc:	20008000 	.word	0x20008000
+  ldr r0, =_sdata
+ 8000400:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000404:	2000009c 	.word	0x2000009c
+  ldr r2, =_sidata
+ 8000408:	080004a4 	.word	0x080004a4
+  ldr r2, =_sbss
+ 800040c:	2000009c 	.word	0x2000009c
+  ldr r4, =_ebss
+ 8000410:	200000bc 	.word	0x200000bc
+
+08000414 <ADC1_COMP_IRQHandler>:
+ * @retval : None
+*/
+    .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000414:	e7fe      	b.n	8000414 <ADC1_COMP_IRQHandler>
+	...
+
+08000418 <HAL_IncTick>:
+  * @note This function is declared as __weak to be overwritten in case of other 
+  *       implementations in user file.
+  * @retval None
+  */
+__weak void HAL_IncTick(void)
+{
+ 8000418:	b580      	push	{r7, lr}
+ 800041a:	af00      	add	r7, sp, #0
+  uwTick += uwTickFreq;
+ 800041c:	4b05      	ldr	r3, [pc, #20]	@ (8000434 <HAL_IncTick+0x1c>)
+ 800041e:	781b      	ldrb	r3, [r3, #0]
+ 8000420:	001a      	movs	r2, r3
+ 8000422:	4b05      	ldr	r3, [pc, #20]	@ (8000438 <HAL_IncTick+0x20>)
+ 8000424:	681b      	ldr	r3, [r3, #0]
+ 8000426:	18d2      	adds	r2, r2, r3
+ 8000428:	4b03      	ldr	r3, [pc, #12]	@ (8000438 <HAL_IncTick+0x20>)
+ 800042a:	601a      	str	r2, [r3, #0]
+}
+ 800042c:	46c0      	nop			@ (mov r8, r8)
+ 800042e:	46bd      	mov	sp, r7
+ 8000430:	bd80      	pop	{r7, pc}
+ 8000432:	46c0      	nop			@ (mov r8, r8)
+ 8000434:	20000098 	.word	0x20000098
+ 8000438:	200000b8 	.word	0x200000b8
+
+0800043c <__libc_init_array>:
+ 800043c:	b570      	push	{r4, r5, r6, lr}
+ 800043e:	2600      	movs	r6, #0
+ 8000440:	4c0c      	ldr	r4, [pc, #48]	@ (8000474 <__libc_init_array+0x38>)
+ 8000442:	4d0d      	ldr	r5, [pc, #52]	@ (8000478 <__libc_init_array+0x3c>)
+ 8000444:	1b64      	subs	r4, r4, r5
+ 8000446:	10a4      	asrs	r4, r4, #2
+ 8000448:	42a6      	cmp	r6, r4
+ 800044a:	d109      	bne.n	8000460 <__libc_init_array+0x24>
+ 800044c:	2600      	movs	r6, #0
+ 800044e:	f000 f819 	bl	8000484 <_init>
+ 8000452:	4c0a      	ldr	r4, [pc, #40]	@ (800047c <__libc_init_array+0x40>)
+ 8000454:	4d0a      	ldr	r5, [pc, #40]	@ (8000480 <__libc_init_array+0x44>)
+ 8000456:	1b64      	subs	r4, r4, r5
+ 8000458:	10a4      	asrs	r4, r4, #2
+ 800045a:	42a6      	cmp	r6, r4
+ 800045c:	d105      	bne.n	800046a <__libc_init_array+0x2e>
+ 800045e:	bd70      	pop	{r4, r5, r6, pc}
+ 8000460:	00b3      	lsls	r3, r6, #2
+ 8000462:	58eb      	ldr	r3, [r5, r3]
+ 8000464:	4798      	blx	r3
+ 8000466:	3601      	adds	r6, #1
+ 8000468:	e7ee      	b.n	8000448 <__libc_init_array+0xc>
+ 800046a:	00b3      	lsls	r3, r6, #2
+ 800046c:	58eb      	ldr	r3, [r5, r3]
+ 800046e:	4798      	blx	r3
+ 8000470:	3601      	adds	r6, #1
+ 8000472:	e7f2      	b.n	800045a <__libc_init_array+0x1e>
+ 8000474:	0800049c 	.word	0x0800049c
+ 8000478:	0800049c 	.word	0x0800049c
+ 800047c:	080004a0 	.word	0x080004a0
+ 8000480:	0800049c 	.word	0x0800049c
+
+08000484 <_init>:
+ 8000484:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000486:	46c0      	nop			@ (mov r8, r8)
+ 8000488:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800048a:	bc08      	pop	{r3}
+ 800048c:	469e      	mov	lr, r3
+ 800048e:	4770      	bx	lr
+
+08000490 <_fini>:
+ 8000490:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000492:	46c0      	nop			@ (mov r8, r8)
+ 8000494:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000496:	bc08      	pop	{r3}
+ 8000498:	469e      	mov	lr, r3
+ 800049a:	4770      	bx	lr

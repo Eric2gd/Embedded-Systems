@@ -1,0 +1,9 @@
+../Core/Src/lcd.c:7:6:lcd_pins_initialised	8	static
+../Core/Src/lcd.c:72:6:delay	24	static,ignoring_inline_asm
+../Core/Src/lcd.c:82:6:lcd_send_byte	16	static
+../Core/Src/lcd.c:99:6:lcd_write_instruction	16	static
+../Core/Src/lcd.c:113:6:lcd_write_char	16	static
+../Core/Src/lcd.c:126:6:lcd_clear	8	static
+../Core/Src/lcd.c:131:6:lcd_init	8	static
+../Core/Src/lcd.c:145:6:lcd_gotoXY	16	static
+../Core/Src/lcd.c:152:6:lcd_print_string	16	static

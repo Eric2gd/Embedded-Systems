@@ -1,0 +1,10 @@
+19:54:57 **** Build of configuration Debug for project txrx ****
+make -j20 all 
+arm-none-eabi-size  txrx.elf 
+   text	   data	    bss	    dec	    hex	filename
+   2268	      4	   1572	   3844	    f04	txrx.elf
+Finished building: default.size.stdout
+ 
+
+19:54:57 Build Finished. 0 errors, 0 warnings. (took 199ms)
+

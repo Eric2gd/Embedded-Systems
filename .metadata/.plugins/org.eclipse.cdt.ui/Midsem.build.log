@@ -1,0 +1,10 @@
+19:54:53 **** Build of configuration Debug for project Midsem ****
+make -j20 all 
+arm-none-eabi-size  Midsem.elf 
+   text	   data	    bss	    dec	    hex	filename
+   4488	      4	   1572	   6064	   17b0	Midsem.elf
+Finished building: default.size.stdout
+ 
+
+19:54:54 Build Finished. 0 errors, 0 warnings. (took 205ms)
+

@@ -1,0 +1,12 @@
+../Core/Src/main.c:47:6:Task_ADC_Reading	24	static
+../Core/Src/main.c:68:6:Task_LED_Control	40	static
+../Core/Src/main.c:102:6:Task_Heartbeat	24	static
+../Core/Src/main.c:124:6:Task_UART_Status	64	static
+../Core/Src/main.c:154:6:Task_Alarm	16	static
+../Core/Src/main.c:169:6:Task_IWDG_Service	24	static
+../Core/Src/main.c:185:6:Task_Power_Monitor	16	static
+../Core/Src/main.c:244:6:Task_Display_Update	48	static
+../Core/Src/main.c:326:5:main	24	static
+../Core/Src/main.c:369:6:vApplicationStackOverflowHook	24	static
+../Core/Src/main.c:377:6:vApplicationMallocFailedHook	16	static
+../Core/Src/main.c:385:6:vApplicationIdleHook	8	static,ignoring_inline_asm

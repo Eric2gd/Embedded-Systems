@@ -1,0 +1,19 @@
+19:54:54 **** Build of configuration Debug for project Motor_drive ****
+make -j20 all 
+arm-none-eabi-gcc "../Core/Src/keypad.c" -mcpu=cortex-m0 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F091xC -c -I../Core/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/keypad.d" -MT"Core/Src/keypad.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/keypad.o"
+arm-none-eabi-gcc "../Core/Src/lcd.c" -mcpu=cortex-m0 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F091xC -c -I../Core/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/lcd.d" -MT"Core/Src/lcd.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/lcd.o"
+../Core/Src/keypad.c:1:10: fatal error: keypad.h: No such file or directory
+    1 | #include "keypad.h"
+      |          ^~~~~~~~~~
+compilation terminated.
+../Core/Src/lcd.c:1:10: fatal error: lcd.h: No such file or directory
+    1 | #include "lcd.h"
+      |          ^~~~~~~
+compilation terminated.
+make: *** [Core/Src/subdir.mk:40: Core/Src/keypad.o] Error 1
+make: *** Waiting for unfinished jobs....
+make: *** [Core/Src/subdir.mk:40: Core/Src/lcd.o] Error 1
+"make -j20 all" terminated with exit code 2. Build might be incomplete.
+
+19:54:54 Build Failed. 5 errors, 0 warnings. (took 269ms)
+

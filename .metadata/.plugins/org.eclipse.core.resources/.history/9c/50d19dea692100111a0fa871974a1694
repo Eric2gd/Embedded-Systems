@@ -1,0 +1,373 @@
+#include <stdint.h>
+
+/* ═══════════════════════════════════════════════════════════
+ * Base addresses
+ * ═══════════════════════════════════════════════════════════ */
+#define PERIPH_BASE     0x40000000UL
+#define APB1_BASE       (PERIPH_BASE + 0x00000000UL)
+#define AHB1_BASE       (PERIPH_BASE + 0x00020000UL)
+
+#define RCC_BASE        (AHB1_BASE + 0x3800UL)
+#define GPIOA_BASE      (AHB1_BASE + 0x0000UL)
+#define GPIOD_BASE      (AHB1_BASE + 0x0C00UL)
+#define CAN1_BASE       (APB1_BASE + 0x6400UL)
+
+/* ═══════════════════════════════════════════════════════════
+ * Register structs
+ * ═══════════════════════════════════════════════════════════ */
+typedef struct {
+    volatile uint32_t CR;
+    volatile uint32_t PLLCFGR;
+    volatile uint32_t CFGR;
+    volatile uint32_t CIR;
+    volatile uint32_t AHB1RSTR;
+    volatile uint32_t AHB2RSTR;
+    volatile uint32_t AHB3RSTR;
+    uint32_t          RESERVED0;
+    volatile uint32_t APB1RSTR;
+    volatile uint32_t APB2RSTR;
+    uint32_t          RESERVED1[2];
+    volatile uint32_t AHB1ENR;
+    volatile uint32_t AHB2ENR;
+    volatile uint32_t AHB3ENR;
+    uint32_t          RESERVED2;
+    volatile uint32_t APB1ENR;
+    volatile uint32_t APB2ENR;
+} RCC_t;
+
+typedef struct {
+    volatile uint32_t MODER;
+    volatile uint32_t OTYPER;
+    volatile uint32_t OSPEEDR;
+    volatile uint32_t PUPDR;
+    volatile uint32_t IDR;
+    volatile uint32_t ODR;
+    volatile uint32_t BSRR;
+    volatile uint32_t LCKR;
+    volatile uint32_t AFR[2];
+} GPIO_t;
+
+typedef struct {
+    volatile uint32_t MCR;
+    volatile uint32_t MSR;
+    volatile uint32_t TSR;
+    volatile uint32_t RF0R;
+    volatile uint32_t RF1R;
+    volatile uint32_t IER;
+    volatile uint32_t ESR;
+    volatile uint32_t BTR;
+    uint32_t          RESERVED[88];
+    struct {
+        volatile uint32_t TIR;
+        volatile uint32_t TDTR;
+        volatile uint32_t TDLR;
+        volatile uint32_t TDHR;
+    } TxMailbox[3];
+    struct {
+        volatile uint32_t RIR;
+        volatile uint32_t RDTR;
+        volatile uint32_t RDLR;
+        volatile uint32_t RDHR;
+    } RxFIFO[2];
+    uint32_t          RESERVED2[12];
+    volatile uint32_t FMR;
+    volatile uint32_t FM1R;
+    uint32_t          RESERVED3;
+    volatile uint32_t FS1R;
+    uint32_t          RESERVED4;
+    volatile uint32_t FFA1R;
+    uint32_t          RESERVED5;
+    volatile uint32_t FA1R;
+    uint32_t          RESERVED6[8];
+    struct {
+        volatile uint32_t FR1;
+        volatile uint32_t FR2;
+    } FilterBank[28];
+} CAN_t;
+
+/* ═══════════════════════════════════════════════════════════
+ * Peripheral pointers
+ * ═══════════════════════════════════════════════════════════ */
+#define RCC     ((RCC_t  *) RCC_BASE)
+#define GPIOA   ((GPIO_t *) GPIOA_BASE)
+#define GPIOD   ((GPIO_t *) GPIOD_BASE)
+#define CAN1    ((CAN_t  *) CAN1_BASE)
+
+/* ═══════════════════════════════════════════════════════════
+ * Bit definitions
+ * ═══════════════════════════════════════════════════════════ */
+#define RCC_AHB1ENR_GPIOAEN   (1UL << 0)
+#define RCC_AHB1ENR_GPIODEN   (1UL << 3)
+#define RCC_APB1ENR_CAN1EN    (1UL << 25)
+
+#define CAN_MCR_INRQ          (1UL << 0)
+#define CAN_MCR_SLEEP         (1UL << 1)
+#define CAN_MSR_INAK          (1UL << 0)
+#define CAN_MSR_SLAK          (1UL << 1)
+#define CAN_RF0R_FMP0_MASK    (3UL << 0)
+#define CAN_RF0R_RFOM0        (1UL << 5)
+#define CAN_RIR_IDE           (1UL << 2)
+#define CAN_FMR_FINIT         (1UL << 0)
+
+/* ═══════════════════════════════════════════════════════════
+ * EMA + deployment config
+ * ═══════════════════════════════════════════════════════════ */
+#define EMA_ALPHA            0.3f
+#define SPEED_THRESHOLD_ON   70.0f
+#define SPEED_THRESHOLD_OFF  65.0f
+
+typedef enum { RETRACTED, DEPLOYED } DeployState;
+static DeployState deploy_state = RETRACTED;
+static float ema_speed = 0.0f;
+
+/* ═══════════════════════════════════════════════════════════
+ * Delay
+ * ═══════════════════════════════════════════════════════════ */
+static void delay_ms(uint32_t ms)
+{
+    volatile uint32_t count = ms * 4000UL;
+    while (count--);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * LED — PA6
+ * ═══════════════════════════════════════════════════════════ */
+static void LED_Init(void)
+{
+    RCC->AHB1ENR  |= RCC_AHB1ENR_GPIOAEN;
+    (void)RCC->AHB1ENR;
+
+    GPIOA->MODER   &= ~(3UL << 12);
+    GPIOA->MODER   |=  (1UL << 12);  /* output */
+    GPIOA->OTYPER  &= ~(1UL << 6);   /* push-pull */
+    GPIOA->OSPEEDR &= ~(3UL << 12);  /* low speed */
+    GPIOA->PUPDR   &= ~(3UL << 12);  /* no pull */
+}
+
+static void LED_On(void)     { GPIOA->BSRR  =  (1UL << 6);       }
+static void LED_Off(void)    { GPIOA->BSRR  =  (1UL << (6+16));  }
+static void LED_Toggle(void) { GPIOA->ODR   ^= (1UL << 6);       }
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN1 init — 250kbps on PD0/PD1
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Init(void)
+{
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    RCC->APB1ENR |= RCC_APB1ENR_CAN1EN;
+    (void)RCC->APB1ENR;
+
+    /* PD0=CAN1_RX, PD1=CAN1_TX → AF9 */
+    GPIOD->MODER  &= ~((3UL << 0) | (3UL << 2));
+    GPIOD->MODER  |=  ((2UL << 0) | (2UL << 2));
+    GPIOD->AFR[0] &= ~((0xFUL << 0) | (0xFUL << 4));
+    GPIOD->AFR[0] |=  ((9UL   << 0) | (9UL   << 4));
+
+    /* Exit sleep */
+    CAN1->MCR &= ~CAN_MCR_SLEEP;
+    while (CAN1->MSR & CAN_MSR_SLAK);
+
+    /* Enter init mode */
+    CAN1->MCR |= CAN_MCR_INRQ;
+    while (!(CAN1->MSR & CAN_MSR_INAK));
+
+    /* BTR: Prescaler=4, BS1=13, BS2=2, SJW=1 → 250kbps @ 16MHz */
+    CAN1->BTR = (1UL  << 30) |   /* LBKM = loopback mode */
+                (0UL  << 24) |
+                (1UL  << 20) |
+                (12UL << 16) |
+                (3UL  <<  0);
+
+    /* Leave init mode */
+    CAN1->MCR &= ~CAN_MCR_INRQ;
+    while (CAN1->MSR & CAN_MSR_INAK);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN filter — accept all extended frames into FIFO0
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Filter_Config(void)
+{
+    CAN1->FMR  |=  CAN_FMR_FINIT;
+    CAN1->FA1R &= ~(1UL << 0);
+    CAN1->FS1R |=  (1UL << 0);
+    CAN1->FM1R &= ~(1UL << 0);
+    CAN1->FFA1R &= ~(1UL << 0);
+    CAN1->FilterBank[0].FR1 = 0x00000000UL;
+    CAN1->FilterBank[0].FR2 = 0x00000000UL;
+    CAN1->FA1R |=  (1UL << 0);
+    CAN1->FMR  &= ~CAN_FMR_FINIT;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * CAN transmit — send reply frame back to SavvyCAN
+ * ═══════════════════════════════════════════════════════════ */
+static void CAN1_Transmit(uint32_t ext_id, uint8_t *data, uint8_t len)
+{
+    uint32_t timeout = 100000UL;
+    while (!(CAN1->TSR & (1UL << 26)) && timeout--);
+    if (timeout == 0) return;
+
+    CAN1->TxMailbox[0].TIR  = (ext_id << 3) | (1UL << 2);
+    CAN1->TxMailbox[0].TDTR = len & 0x0F;
+    CAN1->TxMailbox[0].TDLR = ((uint32_t)data[3] << 24) |
+                               ((uint32_t)data[2] << 16) |
+                               ((uint32_t)data[1] <<  8) |
+                               ((uint32_t)data[0] <<  0);
+    CAN1->TxMailbox[0].TDHR = ((uint32_t)data[7] << 24) |
+                               ((uint32_t)data[6] << 16) |
+                               ((uint32_t)data[5] <<  8) |
+                               ((uint32_t)data[4] <<  0);
+    CAN1->TxMailbox[0].TIR |= (1UL << 0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * J1939 helpers
+ * ═══════════════════════════════════════════════════════════ */
+static uint32_t extract_pgn(uint32_t ext_id)
+{
+    return (ext_id >> 8) & 0x3FFFFUL;
+}
+
+static float decode_speed(uint8_t *data)
+{
+    uint16_t raw = ((uint16_t)data[3] << 8) | data[2];
+    return (float)raw * 0.00390625f;
+}
+
+static float ema_filter(float sample)
+{
+    ema_speed = EMA_ALPHA * sample + (1.0f - EMA_ALPHA) * ema_speed;
+    return ema_speed;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * Deployment state machine
+ * ═══════════════════════════════════════════════════════════ */
+static void update_deployment(float speed)
+{
+    switch (deploy_state)
+    {
+        case RETRACTED:
+            if (speed >= SPEED_THRESHOLD_ON)
+            {
+                deploy_state = DEPLOYED;
+                /* Signal deployed: send frame 0x18DEAD01 */
+                uint8_t tx[8] = {0x01,0xDE,0xAD,0x00,0x00,0x00,0x00,0x00};
+                CAN1_Transmit(0x18DEAD01UL, tx, 8);
+            }
+            break;
+
+        case DEPLOYED:
+            if (speed < SPEED_THRESHOLD_OFF)
+            {
+                deploy_state = RETRACTED;
+                /* Signal retracted: send frame 0x18DEAD00 */
+                uint8_t tx[8] = {0x00,0xDE,0xAD,0x00,0x00,0x00,0x00,0x00};
+                CAN1_Transmit(0x18DEAD00UL, tx, 8);
+            }
+            break;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * Main
+ * ═══════════════════════════════════════════════════════════ */
+int main(void)
+{
+    /* ── Init ───────────────────────────────────────────── */
+    LED_Init();
+    CAN1_Init();
+    CAN1_Filter_Config();
+
+    /* ── Startup: 3 blinks = code is running ────────────── */
+    for (int i = 0; i < 3; i++) {
+        LED_On();  delay_ms(150);
+        LED_Off(); delay_ms(150);
+    }
+
+    /* ── Send heartbeat so SavvyCAN confirms STM32 is alive */
+    uint8_t hb[8] = {0xAA,0xBB,0xCC,0xDD,0x00,0x00,0x00,0x00};
+    CAN1_Transmit(0x1FFFFFFFUL, hb, 8);
+
+    /* ── Main loop ──────────────────────────────────────── */
+    while (1)
+    {
+    	static uint32_t tick = 0;
+    	tick++;
+    	if (tick > 200000UL)  /* send a test frame every ~200k cycles */
+    	{
+    	    tick = 0;
+    	    /* Fake PGN 0xFEFB speed frame at ~92 km/h
+    	     * speed = 23804 × 0.00390625 = 92.98 km/h
+    	     * 23804 = 0x5CFC → byte2=0xFC, byte3=0x5C            */
+    	    uint8_t test[8] = {0xFF, 0x50, 0xFC, 0x5C,
+    	                       0xFF, 0xFF, 0xFF, 0xFF};
+    	    CAN1_Transmit(0x18FEFB10UL, test, 8);
+    	}
+        /* Check FIFO0 for incoming frames */
+        if (CAN1->RF0R & CAN_RF0R_FMP0_MASK)
+        {
+            uint32_t rir  = CAN1->RxFIFO[0].RIR;
+            uint32_t rdlr = CAN1->RxFIFO[0].RDLR;
+            uint32_t rdhr = CAN1->RxFIFO[0].RDHR;
+            CAN1->RF0R   |= CAN_RF0R_RFOM0;  /* release mailbox */
+
+            if (rir & CAN_RIR_IDE)
+            {
+                uint32_t ext_id = rir >> 3;
+                uint32_t pgn    = extract_pgn(ext_id);
+
+                uint8_t data[8];
+                data[0] = (rdlr >>  0) & 0xFF;
+                data[1] = (rdlr >>  8) & 0xFF;
+                data[2] = (rdlr >> 16) & 0xFF;
+                data[3] = (rdlr >> 24) & 0xFF;
+                data[4] = (rdhr >>  0) & 0xFF;
+                data[5] = (rdhr >>  8) & 0xFF;
+                data[6] = (rdhr >> 16) & 0xFF;
+                data[7] = (rdhr >> 24) & 0xFF;
+
+                /* Toggle LED on every frame received */
+                LED_Toggle();
+
+                /* Process speed PGN */
+                if (pgn == 0xFEFBUL)
+                {
+                    float raw      = decode_speed(data);
+                    float filtered = ema_filter(raw);
+
+                    update_deployment(filtered);
+
+                    /* Echo speed reply back to SavvyCAN
+                     * ID: 0x18AABBCC
+                     * Byte 0: state (0=retracted 1=deployed)
+                     * Bytes 1-4: filtered speed × 100        */
+                    uint8_t reply[8] = {0};
+                    reply[0] = (deploy_state == DEPLOYED) ? 1 : 0;
+                    uint32_t spd = (uint32_t)(filtered * 100.0f);
+                    reply[1] = (spd >>  0) & 0xFF;
+                    reply[2] = (spd >>  8) & 0xFF;
+                    reply[3] = (spd >> 16) & 0xFF;
+                    reply[4] = (spd >> 24) & 0xFF;
+                    reply[5] = 0xBE;
+                    reply[6] = 0xEF;
+                    reply[7] = 0x00;
+                    CAN1_Transmit(0x18AABBCCUL, reply, 8);
+                }
+            }
+        }
+
+        /* LED blink pattern shows state
+         * Fast = DEPLOYED, Slow = RETRACTED */
+        if (deploy_state == DEPLOYED) {
+            LED_On();  delay_ms(100);
+            LED_Off(); delay_ms(100);
+        } else {
+            LED_On();  delay_ms(500);
+            LED_Off(); delay_ms(500);
+        }
+    }
+
+    return 0;
+}

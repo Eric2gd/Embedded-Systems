@@ -1,0 +1,4 @@
+../Core/Src/usart_comm.c:3:6:USART_Init	8	static
+../Core/Src/usart_comm.c:23:6:USART_SendChar	16	static
+../Core/Src/usart_comm.c:32:6:USART_SendString	16	static
+../Core/Src/usart_comm.c:41:5:_write	32	static

@@ -1,0 +1,55 @@
+#include "stm32f0xx.h"
+#include "adc.h"
+
+// Store last readings
+static volatile uint16_t potValue = 0;
+static volatile uint16_t ldrValue = 0;
+
+// Track current channel: 1=PA1, 4=PA4
+static volatile uint8_t currentChannel = 1;
+
+void ADC_Init(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+    RCC->APB2ENR |= RCC_APB2ENR_ADC1EN;
+
+    // PA1 (potentiometer) and PA4 (LDR) -> analog mode
+    GPIOA->MODER |= (3 << (1*2)) | (3 << (4*2));
+
+    // Calibrate ADC first (before enabling)
+    ADC1->CR |= ADC_CR_ADCAL;
+    while (ADC1->CR & ADC_CR_ADCAL);
+
+    // Enable ADC
+    ADC1->CR |= ADC_CR_ADEN;
+    while (!(ADC1->ISR & ADC_ISR_ADRDY));
+
+    // Enable end-of-conversion interrupt
+    ADC1->IER |= ADC_IER_EOCIE;
+    NVIC_EnableIRQ(ADC1_IRQn);
+}
+
+void ADC_StartNextChannel(void) {
+    if (currentChannel == 1) {
+        ADC1->CHSELR = ADC_CHSELR_CHSEL1; // PA1 (Potentiometer)
+        currentChannel = 4;
+    } else {
+        ADC1->CHSELR = ADC_CHSELR_CHSEL4; // PA4 (LDR)
+        currentChannel = 1;
+    }
+    ADC1->CR |= ADC_CR_ADSTART;
+}
+
+void ADC1_IRQHandler(void) {
+    if (ADC1->ISR & ADC_ISR_EOC) {
+        uint16_t val = ADC1->DR;
+        // Store based on which channel we JUST read
+        if (currentChannel == 4) {
+            potValue = val; // We just read PA1
+        } else {
+            ldrValue = val; // We just read PA4
+        }
+    }
+}
+
+uint16_t ADC_GetPot(void) { return potValue; }
+uint16_t ADC_GetLDR(void) { return ldrValue; }

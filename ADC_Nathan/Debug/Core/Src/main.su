@@ -1,0 +1,8 @@
+../Drivers/CMSIS/Include/core_cm0.h:623:22:__NVIC_EnableIRQ	16	static
+../Core/Src/main.c:11:5:main	8	static,ignoring_inline_asm
+../Core/Src/main.c:21:6:ADC1_COMP_IRQHandler	16	static
+../Core/Src/main.c:51:6:setup_timer	8	static
+../Core/Src/main.c:81:6:setupADC	8	static
+../Core/Src/main.c:116:6:setup_USART2	8	static
+../Core/Src/main.c:134:5:write_char	16	static
+../Core/Src/main.c:141:5:_write	32	static

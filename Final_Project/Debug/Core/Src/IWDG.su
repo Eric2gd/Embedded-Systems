@@ -1,0 +1,2 @@
+../Core/Src/IWDG.c:10:6:IWDG_Init	16	static
+../Core/Src/IWDG.c:41:6:IWDG_Refresh	8	static

@@ -1,0 +1,7 @@
+../Drivers/CMSIS/Include/core_cm0.h:623:22:__NVIC_EnableIRQ	16	static
+../Core/Src/main.c:11:6:GPIOA_Init_PA2_USART2_TX	8	static
+../Core/Src/main.c:25:6:USART2_Init	8	static
+../Core/Src/main.c:36:6:DMA1_Init	8	static
+../Core/Src/main.c:47:6:DMA1_CH2_StartTransfer	24	static
+../Core/Src/main.c:93:6:DMA1_Ch2_3_DMA2_Ch1_2_IRQHandler	8	static
+../Core/Src/main.c:108:5:main	16	static

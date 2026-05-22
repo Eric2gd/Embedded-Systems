@@ -1,0 +1,7 @@
+../Core/Src/motor.c:3:6:motorpin_initialised	1
+../Core/Src/motor.c:52:6:motorforward	1
+../Core/Src/motor.c:64:6:motorback	1
+../Core/Src/motor.c:78:6:motorleft	1
+../Core/Src/motor.c:92:6:motorright	1
+../Core/Src/motor.c:106:6:motorstop	1
+../Core/Src/motor.c:118:6:motoraxis	1

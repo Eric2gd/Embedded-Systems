@@ -1,0 +1,3 @@
+../Core/Src/gpio_driver.c:3:6:GPIO_Config	16	static
+../Core/Src/gpio_driver.c:18:6:GPIO_Write	16	static
+../Core/Src/gpio_driver.c:26:9:GPIO_Read	16	static

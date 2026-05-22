@@ -1,0 +1,9 @@
+../Drivers/CMSIS/Include/core_cm0.h:623:22:__NVIC_EnableIRQ	2
+../Core/Src/main.c:6:6:delay_units	3
+../Core/Src/main.c:16:6:main_pattern	1
+../Core/Src/main.c:24:6:pattern_A_override	2
+../Core/Src/main.c:34:6:pattern_B_flash	2
+../Core/Src/main.c:45:6:GPIO_Init	1
+../Core/Src/main.c:66:6:EXTI13_Init	1
+../Core/Src/main.c:83:6:EXTI4_15_IRQHandler	2
+../Core/Src/main.c:91:5:main	3

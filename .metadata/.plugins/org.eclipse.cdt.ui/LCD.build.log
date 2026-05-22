@@ -1,0 +1,10 @@
+19:54:52 **** Build of configuration Debug for project LCD ****
+make -j20 all 
+arm-none-eabi-size  LCD.elf 
+   text	   data	    bss	    dec	    hex	filename
+   2228	     20	   1572	   3820	    eec	LCD.elf
+Finished building: default.size.stdout
+ 
+
+19:54:52 Build Finished. 0 errors, 0 warnings. (took 201ms)
+

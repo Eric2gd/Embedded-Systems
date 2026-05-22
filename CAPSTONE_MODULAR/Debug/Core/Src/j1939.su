@@ -1,0 +1,2 @@
+../Core/Src/j1939.c:7:10:J1939_ExtractPGN	16	static
+../Core/Src/j1939.c:11:7:J1939_DecodeSpeed	24	static

@@ -1,0 +1,21 @@
+19:54:50 **** Build of configuration Debug for project Fnal ****
+make -j20 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F091xC -c -I../Core/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc -I../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F0xx/Include -I../Drivers/CMSIS/Include -I../Middlewares/Third_Party/FreeRTOS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM0 -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:2:18: warning: extra tokens at end of #include directive
+    2 | #include "lcd.h" 1
+      |                  ^
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:328:17: warning: statement with no effect [-Wunused-value]
+  328 |     GPIO_Init();1
+      |                 ^
+../Core/Src/main.c:328:18: error: expected ';' before 'Button_Interrupt'
+  328 |     GPIO_Init();1
+      |                  ^
+      |                  ;
+  329 |     Button_Interrupt();
+      |     ~~~~~~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:64: Core/Src/main.o] Error 1
+"make -j20 all" terminated with exit code 2. Build might be incomplete.
+
+19:54:52 Build Failed. 2 errors, 2 warnings. (took 1s.112ms)
+

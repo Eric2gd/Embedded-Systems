@@ -1,0 +1,10 @@
+19:54:56 **** Build of configuration Debug for project WDG ****
+make -j20 all 
+arm-none-eabi-size  WDG.elf 
+   text	   data	    bss	    dec	    hex	filename
+   1420	      4	   1572	   2996	    bb4	WDG.elf
+Finished building: default.size.stdout
+ 
+
+19:54:56 Build Finished. 0 errors, 0 warnings. (took 199ms)
+

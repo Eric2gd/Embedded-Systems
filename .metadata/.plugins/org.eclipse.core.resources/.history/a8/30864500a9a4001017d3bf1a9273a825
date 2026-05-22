@@ -1,0 +1,153 @@
+/**
+ *
+ * LCD driver - skeleton given to students to complete.
+ * This version is completed based on the provided skeleton and lab requirements.
+ * CORRECTED for STM32F0 series microcontroller.
+ * UPDATED to use a specific, scattered pin mapping across GPIOA and GPIOC.
+ *
+ * New Pin Connections (Female Headers):
+ * Nucleo Board -> LCD
+ * --------------------
+ * PA0 -> RS (Register Select)
+ * PA1 -> E  (Enable)
+ *
+ * PC0 -> D0
+ * PC1 -> D1
+ * PA4 -> D2
+ * PC7 -> D3
+ * PA5 -> D4
+ * PA6 -> D5
+ * PA7 -> D6
+ * PA8 -> D7
+ *
+ * R/W pin on LCD should be connected to GND.
+ */
+#include "lcd.h"
+#include "stm32f0xx.h"
+
+// --- Pin Definitions for scattered data pins ---
+#define LCD_D0_PORT GPIOC
+#define LCD_D0_PIN  0
+#define LCD_D1_PORT GPIOC
+#define LCD_D1_PIN  1
+#define LCD_D2_PORT GPIOA
+#define LCD_D2_PIN  4
+#define LCD_D3_PORT GPIOC
+#define LCD_D3_PIN  7
+#define LCD_D4_PORT GPIOA
+#define LCD_D4_PIN  5
+#define LCD_D5_PORT GPIOA
+#define LCD_D5_PIN  6
+#define LCD_D6_PORT GPIOA
+#define LCD_D6_PIN  7
+#define LCD_D7_PORT GPIOA
+#define LCD_D7_PIN  8
+
+// Control Pins
+#define LCD_RS_PORT GPIOA
+#define LCD_RS_PIN  0
+#define LCD_E_PORT  GPIOA
+#define LCD_E_PIN   1
+
+// --- Helper Macro ---
+#define MASK(x) (1UL << (x))
+
+void delay_ms(int t_ms){
+	for (int i=0; i<t_ms; i++)
+		for (int j=0; j<1600;j++);
+}
+
+/**
+ * @brief Writes 8 bits of data to the scattered D0-D7 pins.
+ * @param data The 8-bit data to write.
+ */
+static void lcd_write_D0_D7(unsigned char data){
+    // Write bit 0 to D0 (PC0)
+    (data & 0x01) ? (LCD_D0_PORT->ODR |= MASK(LCD_D0_PIN)) : (LCD_D0_PORT->ODR &= ~MASK(LCD_D0_PIN));
+    // Write bit 1 to D1 (PC1)
+    (data & 0x02) ? (LCD_D1_PORT->ODR |= MASK(LCD_D1_PIN)) : (LCD_D1_PORT->ODR &= ~MASK(LCD_D1_PIN));
+    // Write bit 2 to D2 (PA4)
+    (data & 0x04) ? (LCD_D2_PORT->ODR |= MASK(LCD_D2_PIN)) : (LCD_D2_PORT->ODR &= ~MASK(LCD_D2_PIN));
+    // Write bit 3 to D3 (PC7)
+    (data & 0x08) ? (LCD_D3_PORT->ODR |= MASK(LCD_D3_PIN)) : (LCD_D3_PORT->ODR &= ~MASK(LCD_D3_PIN));
+    // Write bit 4 to D4 (PA5)
+    (data & 0x10) ? (LCD_D4_PORT->ODR |= MASK(LCD_D4_PIN)) : (LCD_D4_PORT->ODR &= ~MASK(LCD_D4_PIN));
+    // Write bit 5 to D5 (PA6)
+    (data & 0x20) ? (LCD_D5_PORT->ODR |= MASK(LCD_D5_PIN)) : (LCD_D5_PORT->ODR &= ~MASK(LCD_D5_PIN));
+    // Write bit 6 to D6 (PA7)
+    (data & 0x40) ? (LCD_D6_PORT->ODR |= MASK(LCD_D6_PIN)) : (LCD_D6_PORT->ODR &= ~MASK(LCD_D6_PIN));
+    // Write bit 7 to D7 (PA8)
+    (data & 0x80) ? (LCD_D7_PORT->ODR |= MASK(LCD_D7_PIN)) : (LCD_D7_PORT->ODR &= ~MASK(LCD_D7_PIN));
+}
+
+static void lcd_write_command (unsigned char command){
+	delay_ms(2);
+	LCD_RS_PORT->ODR &= ~MASK(LCD_RS_PIN); // RS low for command
+	LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+	lcd_write_D0_D7(command);
+	LCD_E_PORT->ODR |= MASK(LCD_E_PIN);    // E high
+	delay_ms(1);
+	LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low (falling edge)
+}
+
+static void lcd_write_char (unsigned char data){
+	delay_ms(2);
+	LCD_RS_PORT->ODR |= MASK(LCD_RS_PIN);  // RS high for data
+	LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low
+	lcd_write_D0_D7(data);
+	LCD_E_PORT->ODR |= MASK(LCD_E_PIN);    // E high
+	delay_ms(1);
+	LCD_E_PORT->ODR &= ~MASK(LCD_E_PIN);   // E low (falling edge)
+}
+
+void lcd_init (void){
+    // Enable clocks for GPIOA and GPIOC
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+    RCC->AHBENR |= RCC_AHBENR_GPIOCEN;
+
+    // Configure all required pins as outputs
+    // Clear mode bits first, then set to output (01)
+
+    // Port A pins: PA0, PA1, PA4, PA5, PA6, PA7, PA8
+    GPIOA->MODER &= ~((3UL<<(2*0)) | (3UL<<(2*1)) | (3UL<<(2*4)) | (3UL<<(2*5)) | (3UL<<(2*6)) | (3UL<<(2*7)) | (3UL<<(2*8)));
+    GPIOA->MODER |=  ((1UL<<(2*0)) | (1UL<<(2*1)) | (1UL<<(2*4)) | (1UL<<(2*5)) | (1UL<<(2*6)) | (1UL<<(2*7)) | (1UL<<(2*8)));
+
+    // Port C pins: PC0, PC1, PC7
+    GPIOC->MODER &= ~((3UL<<(2*0)) | (3UL<<(2*1)) | (3UL<<(2*7)));
+    GPIOC->MODER |=  ((1UL<<(2*0)) | (1UL<<(2*1)) | (1UL<<(2*7)));
+
+	// --- Standard LCD Initialization Sequence ---
+	delay_ms(40); // Wait for LCD to power up
+	lcd_write_command(EIGHT_BIT_DATA);        	// Use 8-bit data bus, two-line display (0x38)
+	lcd_write_command(DISPLAYON_CURSOR_OFF);    // Turn display on, cursor off (0x0C)
+	lcd_write_command(CURSOR_INCREMENT_MODE);	// Increment mode for the cursor (0x06)
+	lcd_write_command(CLEAR_MEMORY);            // Clear display
+	delay_ms(5); // Clear command takes longer
+}
+
+void lcd_clear(void){
+	delay_ms(2);
+	lcd_write_command(CLEAR_MEMORY);
+	delay_ms(5);
+	lcd_write_command(RESET_TO_HOME);
+}
+
+void lcd_gotoXY(unsigned char column, unsigned char row){
+	delay_ms(2);
+	unsigned char address;
+	if(row == 0) {
+		address = 0x80 + column;
+	} else {
+		address = 0xC0 + column;
+	}
+	lcd_write_command(address);
+}
+
+void lcd_print_string(char *s){
+	delay_ms(2);
+	while(*s != '\0')
+	{
+		lcd_write_char(*s);
+		s++;
+	}
+}

@@ -1,0 +1,175 @@
+/* ================================================================
+ * can_dma.c - CAN driver with DMA (register level)
+ * Uses CAN RX interrupts instead of polling + circular buffer
+ * Pins: PD0 (CAN1_RX), PD1 (CAN1_TX)
+ * ================================================================ */
+
+#include "stm32f407xx.h"
+#include "can.h"
+
+/* Circular buffer for received messages */
+#define RX_BUFFER_SIZE 32
+static CAN_RxMessage rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_head = 0;
+static volatile uint32_t rx_tail = 0;
+
+void CAN_Init(void) {
+    /* Enable clocks */
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;  // GPIOD clock
+    RCC->APB1ENR |= RCC_APB1ENR_CAN1EN;   // CAN1 clock
+
+    /* Configure PD0 (RX) and PD1 (TX) as alternate function */
+    GPIOD->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER1);
+    GPIOD->MODER |= (2 << 0) | (2 << 2);  // AF mode
+
+    GPIOD->AFR[0] &= ~(0xFF);
+    GPIOD->AFR[0] |= (9 << 0) | (9 << 4);  // AF9 for CAN1
+
+    GPIOD->OSPEEDR |= GPIO_OSPEEDER_OSPEEDR0 | GPIO_OSPEEDER_OSPEEDR1;  // High speed
+    GPIOD->PUPDR &= ~(GPIO_PUPDR_PUPDR0 | GPIO_PUPDR_PUPDR1);  // No pull
+
+    /* Enter initialization mode */
+    CAN1->MCR |= CAN_MCR_INRQ;
+    while (!(CAN1->MSR & CAN_MSR_INAK));  // Wait for init mode
+
+    /* Exit sleep mode */
+    CAN1->MCR &= ~CAN_MCR_SLEEP;
+    while (CAN1->MSR & CAN_MSR_SLAK);
+
+    /* Configure bit timing for 500 kbps (APB1 = 42 MHz) */
+    CAN1->BTR = 0;
+    CAN1->BTR |= (11 << 0);      // BRP = 6 (5+1)
+    CAN1->BTR |= (12 << 16);    // BS1 = 13 (12+1)
+    CAN1->BTR |= (1 << 20);     // BS2 = 2 (1+1)
+    CAN1->BTR |= (0 << 24);     // SJW = 1 (0+1)
+
+    /* Normal mode */
+//    CAN1->BTR &= ~(CAN_BTR_LBKM | CAN_BTR_SILM);
+
+//    /* Loopback mode */
+    CAN1->BTR |= CAN_BTR_LBKM;  // Enable loopback
+    CAN1->BTR &= ~CAN_BTR_SILM;
+
+    /* Configure filter 0 to accept all messages */
+    CAN1->FMR |= CAN_FMR_FINIT;  // Init mode for filters
+
+    CAN1->FA1R &= ~CAN_FA1R_FACT0;  // Deactivate filter 0
+
+    CAN1->FS1R |= CAN_FS1R_FSC0;  // 32-bit scale
+    CAN1->FM1R &= ~CAN_FM1R_FBM0;  // Mask mode
+
+    CAN1->sFilterRegister[0].FR1 = 0;  // ID = 0
+    CAN1->sFilterRegister[0].FR2 = 0;  // Mask = 0 (accept all)
+
+    CAN1->FFA1R &= ~CAN_FFA1R_FFA0;  // Assign to FIFO 0
+    CAN1->FA1R |= CAN_FA1R_FACT0;  // Activate filter 0
+
+    CAN1->FMR &= ~CAN_FMR_FINIT;  // Exit filter init mode
+
+    /* Enable FIFO 0 message pending interrupt */
+    CAN1->IER |= CAN_IER_FMPIE0;
+
+    /* Enable CAN1 RX0 interrupt in NVIC */
+    NVIC_SetPriority(CAN1_RX0_IRQn, 2);
+    NVIC_EnableIRQ(CAN1_RX0_IRQn);
+
+    /* Exit initialization mode */
+    CAN1->MCR &= ~CAN_MCR_INRQ;
+    while (CAN1->MSR & CAN_MSR_INAK);  // Wait for normal mode
+}
+
+void CAN_Transmit(uint32_t ext_id, uint8_t *data, uint8_t len) {
+    /* Check if mailbox 0 is empty */
+    if (!(CAN1->TSR & CAN_TSR_TME0)) return;
+
+    /* Set up the identifier (extended) */
+    CAN1->sTxMailBox[0].TIR = 0;
+    CAN1->sTxMailBox[0].TIR |= (ext_id << 3);  // Extended ID
+    CAN1->sTxMailBox[0].TIR |= CAN_TI0R_IDE;   // Extended frame
+
+    /* Set DLC */
+    CAN1->sTxMailBox[0].TDTR = len & 0x0F;
+
+    /* Load data */
+    CAN1->sTxMailBox[0].TDLR = ((uint32_t)data[3] << 24) |
+                                ((uint32_t)data[2] << 16) |
+                                ((uint32_t)data[1] << 8)  |
+                                ((uint32_t)data[0]);
+
+    CAN1->sTxMailBox[0].TDHR = ((uint32_t)data[7] << 24) |
+                                ((uint32_t)data[6] << 16) |
+                                ((uint32_t)data[5] << 8)  |
+                                ((uint32_t)data[4]);
+
+    /* Request transmission */
+    CAN1->sTxMailBox[0].TIR |= CAN_TI0R_TXRQ;
+}
+
+uint8_t CAN_Receive(CAN_RxMessage *msg) {
+    /* Check if buffer has data */
+    if (rx_head == rx_tail) return 0;
+
+    /* Copy message from circular buffer */
+    *msg = rx_buffer[rx_tail];
+
+    /* Update tail pointer */
+    rx_tail = (rx_tail + 1) % RX_BUFFER_SIZE;
+
+    return 1;
+}
+
+/* CAN1 RX0 Interrupt Handler - called automatically when message arrives */
+void CAN1_RX0_IRQHandler(void) {
+    // Triple blink when ANY frame arrives - makes it obvious
+    for(int i = 0; i < 3; i++) {
+        GPIOB->BSRR = GPIO_BSRR_BS_0;   // LED ON
+        for(volatile int j = 0; j < 100000; j++);
+        GPIOB->BSRR = GPIO_BSRR_BR_0;   // LED OFF
+        for(volatile int j = 0; j < 100000; j++);
+    }
+
+    /* Check if FIFO 0 has messages */
+    if ((CAN1->RF0R & CAN_RF0R_FMP0) == 0) return;
+
+    /* Calculate next head position */
+    uint32_t next_head = (rx_head + 1) % RX_BUFFER_SIZE;
+
+    /* Check for buffer overflow */
+    if (next_head == rx_tail) {
+        /* Buffer full - release FIFO and drop message */
+        CAN1->RF0R |= CAN_RF0R_RFOM0;
+        return;
+    }
+
+    /* Read the message into buffer */
+    uint32_t rir = CAN1->sFIFOMailBox[0].RIR;
+
+    /* Check if extended frame */
+    if (rir & CAN_RI0R_IDE) {
+        rx_buffer[rx_head].id = (rir >> 3) & 0x1FFFFFFF;
+    } else {
+        rx_buffer[rx_head].id = (rir >> 21) & 0x7FF;
+    }
+
+    /* Get DLC */
+    rx_buffer[rx_head].dlc = CAN1->sFIFOMailBox[0].RDTR & 0x0F;
+
+    /* Read data */
+    uint32_t low = CAN1->sFIFOMailBox[0].RDLR;
+    uint32_t high = CAN1->sFIFOMailBox[0].RDHR;
+
+    rx_buffer[rx_head].data[0] = (uint8_t)(low & 0xFF);
+    rx_buffer[rx_head].data[1] = (uint8_t)((low >> 8) & 0xFF);
+    rx_buffer[rx_head].data[2] = (uint8_t)((low >> 16) & 0xFF);
+    rx_buffer[rx_head].data[3] = (uint8_t)((low >> 24) & 0xFF);
+    rx_buffer[rx_head].data[4] = (uint8_t)(high & 0xFF);
+    rx_buffer[rx_head].data[5] = (uint8_t)((high >> 8) & 0xFF);
+    rx_buffer[rx_head].data[6] = (uint8_t)((high >> 16) & 0xFF);
+    rx_buffer[rx_head].data[7] = (uint8_t)((high >> 24) & 0xFF);
+
+    /* Release FIFO */
+    CAN1->RF0R |= CAN_RF0R_RFOM0;
+
+    /* Update head pointer */
+    rx_head = next_head;
+}

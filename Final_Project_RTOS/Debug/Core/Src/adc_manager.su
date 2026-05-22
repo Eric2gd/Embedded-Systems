@@ -1,0 +1,2 @@
+../Core/Src/adc_manager.c:3:6:ADC_Manager_Init	8	static
+../Core/Src/adc_manager.c:25:10:ADC_ReadChannel	16	static

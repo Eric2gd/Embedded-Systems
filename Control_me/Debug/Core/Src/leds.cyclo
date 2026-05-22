@@ -1,0 +1,4 @@
+../Core/Src/leds.c:3:13:pin_out	2
+../Core/Src/leds.c:10:6:leds_setup	1
+../Core/Src/leds.c:16:6:headlights_enable	1
+../Core/Src/leds.c:21:6:headlights_disable	1

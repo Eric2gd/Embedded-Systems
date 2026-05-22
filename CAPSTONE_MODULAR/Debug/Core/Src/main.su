@@ -1,0 +1,8 @@
+../Core/Src/main.c:29:6:delay_ms	24	static,ignoring_inline_asm
+../Core/Src/main.c:36:14:ema_filter	16	static
+../Core/Src/main.c:43:14:PI_Update	24	static
+../Core/Src/main.c:67:13:blink_startup	16	static
+../Core/Src/main.c:75:13:blink_heartbeat	8	static
+../Core/Src/main.c:82:13:blink_frame_received	8	static
+../Core/Src/main.c:92:6:process_can_frame	64	static
+../Core/Src/main.c:169:5:main	32	static

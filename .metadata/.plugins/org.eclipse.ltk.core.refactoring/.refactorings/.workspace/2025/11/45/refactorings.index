@@ -1,0 +1,4 @@
+1762199110181	Rename resource 'motor'
+1762199894213	Delete resource 'RX_controlled/Core/Src/RC.h'
+1762226448054	Delete resource 'Control_me/Core/Inc/lcd.h'
+1762226460119	Delete resource 'Control_me/Core/Src/lcd.c'

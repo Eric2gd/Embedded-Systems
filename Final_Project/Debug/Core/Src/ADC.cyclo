@@ -1,0 +1,12 @@
+../Core/Src/ADC.c:17:6:ADC_Init	6
+../Core/Src/ADC.c:65:6:ADC_Start	1
+../Core/Src/ADC.c:70:10:LDR1_ADC	1
+../Core/Src/ADC.c:71:10:LDR2_ADC	1
+../Core/Src/ADC.c:72:10:LDR3_ADC	1
+../Core/Src/ADC.c:75:10:Average_ADC	1
+../Core/Src/ADC.c:81:6:ADC_Filters_Init	1
+../Core/Src/ADC.c:89:6:ADC_Update_Filters	1
+../Core/Src/ADC.c:96:10:LDR1_smooth_ADC	1
+../Core/Src/ADC.c:97:10:LDR2_smooth_ADC	1
+../Core/Src/ADC.c:98:10:LDR3_smooth_ADC	1
+../Core/Src/ADC.c:101:10:Average_smooth_ADC	1

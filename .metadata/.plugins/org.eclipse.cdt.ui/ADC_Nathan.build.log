@@ -1,0 +1,10 @@
+19:54:44 **** Build of configuration Debug for project ADC_Nathan ****
+make -j20 all 
+arm-none-eabi-size  ADC_Nathan.elf 
+   text	   data	    bss	    dec	    hex	filename
+   5736	     96	   1912	   7744	   1e40	ADC_Nathan.elf
+Finished building: default.size.stdout
+ 
+
+19:54:45 Build Finished. 0 errors, 0 warnings. (took 245ms)
+

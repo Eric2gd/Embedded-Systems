@@ -1,0 +1,14 @@
+#include "lcd.h"
+
+int main(void) {
+    // Initialize the LCD
+    lcd_init();
+
+    lcd_gotoXY(0, 0); // Go to the beginning of the first line
+    lcd_print_string("LeBobski");
+
+    lcd_gotoXY(0, 1); // Go to the beginning of the second line
+    lcd_print_string("#President Me");
+
+    return 0;
+}

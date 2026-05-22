@@ -1,0 +1,9 @@
+../Drivers/CMSIS/Include/core_cm0.h:623:22:__NVIC_EnableIRQ	16	static
+../Drivers/CMSIS/Include/core_cm0.h:730:22:__NVIC_SetPriority	24	static
+../Core/Src/main.c:20:6:TaskBlink500	16	static
+../Core/Src/main.c:35:6:TaskBlink200	16	static
+../Core/Src/main.c:50:6:TaskInterruptBlink	24	static
+../Core/Src/main.c:73:5:main	16	static,ignoring_inline_asm
+../Core/Src/main.c:93:6:setupGPIO	8	static
+../Core/Src/main.c:104:6:setupEXTI	8	static
+../Core/Src/main.c:123:6:EXTI4_15_IRQHandler	16	static

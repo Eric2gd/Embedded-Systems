@@ -1,0 +1,27 @@
+#include "stm32f0xx.h"
+#include "usart.h"
+#include "adc.h"
+#include "timer.h"
+#include <stdio.h>
+
+int main(void) {
+    // Initialize system clock (if not done by startup code)
+    SystemInit();
+
+    USART2_Init();
+    ADC_Init();
+    TIM2_Init();
+
+    char buf[64];
+    USART2_Print("POT + LDR Demo\r\n");
+
+    while (1) {
+        uint16_t pot = ADC_GetPot();
+        uint16_t ldr = ADC_GetLDR();
+
+        snprintf(buf, sizeof(buf), "Potentiometer = %u\t\nLDR = %u\r\n", pot, ldr);
+        USART2_Print(buf);
+
+        for (volatile int i=0; i<200000; i++); // simple delay
+    }
+}

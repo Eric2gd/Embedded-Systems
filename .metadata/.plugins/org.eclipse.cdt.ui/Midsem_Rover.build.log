@@ -1,0 +1,10 @@
+19:54:54 **** Build of configuration Debug for project Midsem_Rover ****
+make -j20 all 
+arm-none-eabi-size  Midsem_Rover.elf 
+   text	   data	    bss	    dec	    hex	filename
+   2268	      4	   1572	   3844	    f04	Midsem_Rover.elf
+Finished building: default.size.stdout
+ 
+
+19:54:54 Build Finished. 0 errors, 0 warnings. (took 231ms)
+

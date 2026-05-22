@@ -1,0 +1,409 @@
+/**
+ * exercices for students
+ */
+
+//#define UART_SENDING_POLLING_EXERCISE
+//#define UART_RECEIVING_POLLING_EXERCISE
+//#define UART_BLUETOOTH
+#define SENDING_RECEIVING_LAB
+
+
+
+#ifdef SENDING_RECEIVING_LAB
+#include "main.h"
+
+#define RX (10)
+#define TX (9)
+
+void configure_UART();
+void send_char(char c);
+char receive_char();
+void delay(int n);
+void send_string(char *s);
+void receive_string(char *buffer, int maxLength);
+
+int main(){
+	configure_UART();
+
+	 char buffer[100];
+
+	while (1) {
+	        receive_string(buffer, sizeof(buffer)); // wait for message
+	        send_string("Hi I am Eric");
+	        send_string(buffer);
+	        send_char('\n');  // newline
+	        send_char('\r');
+	    }
+	return 0;
+}
+#endif
+
+void configure_UART(){
+	RCC->AHBENR |= (1UL<<17);
+	GPIOA->MODER |= (2UL<<18);
+	GPIOA->MODER |= (2UL<<20);
+
+	RCC->APB2ENR |= (1UL<<14);
+	GPIOA -> AFR[0] &= ~(15UL<<4);
+	GPIOA -> AFR[0] |= (1UL<<4);
+
+	USART1->BRR = 0x341;
+
+	USART1 -> CR1 &= ~((1UL << 28) | (1UL<<12));
+	USART1 -> CR1 &= ~(1UL<<10);
+	USART1 -> CR2 |= (3UL<<12);
+
+	USART1 -> CR1 |= (1UL << 0);
+	USART1 -> CR1 |= (1UL<<3);
+	USART1 -> CR1 |= (1UL<<2);
+
+
+}
+
+void receive_string(char *buffer, int maxLength) {
+    int i = 0;
+    char c;
+
+    while (1) {
+        c = receive_char(); // read one char
+
+        if (c == '\r' || c == '\n') { // stop on Enter
+            break;
+        }
+
+        if (i < maxLength - 1) {
+            buffer[i++] = c;
+        }
+    }
+
+    buffer[i] = '\0'; // null terminate string
+}
+
+void send_string(char *s) {
+    while (*s) {
+        send_char(*s++);
+    }
+}
+
+void send_char(char c){
+	//write char to TDR if TDR is empty
+	while (!(USART1->ISR & USART_ISR_TXE)){}  //wait while not empty
+	USART1->TDR = (0xFF & c);	//send the bottom 8 bits of c
+}
+
+char receive_char(){
+	while(!(USART1->ISR & USART_ISR_RXNE)){};
+
+	char rec = (char)(USART1->RDR & 0xFF);
+	return rec;
+}
+
+
+void delay(int n)
+{
+	for(int i=0; i<n; i++){
+		for(int j=0; j<64000;j++)
+			asm("nop");
+	}
+}
+
+
+#ifdef UART_SENDING_POLLING_EXERCISE
+
+/*
+ * to be completed by students: Goal is to configure USART to send characters.
+ * sends alphabets A-Z and a-z to terminal
+ * use cool term, default setting to observe
+ */
+#include "main.h"
+
+
+#define TX	(2)		//PA2
+
+void configure_UART();
+void send_char(char c);
+void delay(int n);
+
+int main(){
+
+	configure_UART();
+
+	while(1){		//print upper and lower case chars
+//		for (int i=65; i<91; i++ ){ //this is equivalent to the next line
+		for (int i='A'; i<'Z'; i++ ){
+			send_char(i);
+		}
+		send_char('\n');
+		delay (5);
+		for (int i='a'; i< 'z'; i++ ){
+			send_char(i);
+		}
+		send_char('\n');
+		delay (5);
+	}
+}
+
+void configure_UART(){
+
+	//overview: set up PA2 as UART in TX mode
+	//TODO: enable GPIOA clock
+	//...
+	RCC-> AHBENR |= RCC_AHBENR_GPIOAEN;
+
+	//TODO: make mode ALT function
+	//...
+	GPIOA->MODER |= (2UL<<4);
+
+
+	//Making mode as ALT1
+	GPIOA->AFR[0] &= ~(15UL<<8);		//clear field for PA2
+	GPIOA->AFR[0] |= (1<<8);	//set to alt 1
+
+
+	//TODO: turn on the UART clock
+	RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+
+	//TODO: Goal is to set baud rate 9600, Calculate USARTDIV,
+	//assume clock is 8MHz
+
+//	USART2->CR1 &= ~USART_CR1_UE; //look into this
+
+	USART2->BRR=0x341;
+	//some of the following need to be cleared or set.
+	//set 8 bit.
+	USART2->CR1 &= ~((1UL<<28) | (1UL<<12)); //see M0 and M1 in CR1
+	//No parity
+	USART2->CR1 &= ~(1UL<<10);
+	//1 stop bit
+	USART2->CR2 &= ~(3UL<<12);
+
+	//enable transmitter
+	USART2->CR1 |=USART_CR1_TE;	//enable transmitter
+	USART2->CR1 |=USART_CR1_UE;  //enable UART
+
+
+}
+
+void send_char(char c){
+	//write char to TDR if TDR is empty
+	while (!(USART2->ISR & USART_ISR_TXE)){}  //wait while not empty
+	USART2->TDR = (0xFF & c);	//send the bottom 8 bits of c
+}
+
+void delay(int n)
+{
+	for(int i=0; i<n; i++){
+		for(int j=0; j<64000;j++)
+			asm("nop");
+	}
+}
+
+#endif
+
+
+#ifdef UART_RECEIVING_POLLING_EXERCISE
+
+/**
+ * complete the function  char receive_char(void)
+ * onboard LED is blinked when char is received.
+ *
+ * this blinks 5x if a is typed in serial terminal
+ * blinks 4x if b is pressed,
+ * blinks 1x if 1 is pressed
+ * blinks 2x if 2 is pressed
+ * blinks 3x for any other character input
+ */
+
+#include "main.h"
+
+#define RX	(3)		//PA3,
+
+
+void configure_UART();
+
+char receive_char(void);
+void delay(int n);
+void initialize_onboard_LED();
+void blink_onboard_LED(int num, int duration);
+
+int main(){
+	initialize_onboard_LED();	//for visible feedback
+	configure_UART();
+
+	while(1){
+
+		char x=receive_char();
+		switch (x){
+		case 'a': blink_onboard_LED(5, 2); //number, duration
+				break;
+		case 'b': blink_onboard_LED(4, 2);
+				break;
+		case '1': blink_onboard_LED(1, 5);
+				break;
+		case '2': blink_onboard_LED(2, 5);
+						break;
+		default:blink_onboard_LED(3, 1);
+			break;
+		}
+	}
+}
+
+
+void configure_UART(){
+
+	//set up PA3 as UART in RX mode
+	//enable GPIOA clock
+	RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+	GPIOA->MODER&= ~GPIO_MODER_MODER3_0;
+	GPIOA->MODER|= GPIO_MODER_MODER3_1;				//set to 10 as Alt function
+	GPIOA->AFR[0] &= ~GPIO_AFRL_AFSEL3_Msk;			//clear field for PA3
+	GPIOA->AFR[0] |= (1<< GPIO_AFRL_AFSEL3_Pos);					//set to alt 1
+
+
+	//configure for Tx:  9600, 8N1
+	//turn on the UART clock
+	RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+
+	//set baud rate 9600
+	int USARTDIV=0x341; //8000000/(9600);		//0x341
+	USART2->BRR=USARTDIV;
+	//set 8 bit
+	USART2->CR1 &= ~((1UL<<28) | (1UL<<12)); //see M0 and M1 in CR1
+	//No parity
+	USART2->CR1 &= ~(1UL<<10);
+	//1 stop bit
+	USART2->CR2 &= ~(3UL<<12);//clear both stop bits in one step
+
+	//enable receiver
+	USART2->CR1 |=USART_CR1_RE;	//enable receiver
+	USART2->CR1 |=USART_CR1_UE;  //enable UART
+
+
+}
+
+
+char receive_char(void){
+
+	// Wait until RXNE (Receive Data Register Not Empty) flag is set
+	while (!(USART2->ISR & USART_ISR_RXNE)) {
+		// wait until a character is received
+	}
+
+	// Read the received data from RDR (only the lower 8 bits matter)
+	char received = (char)(USART2->RDR & 0xFF);
+
+	return received;
+
+
+}
+
+void delay(int n)
+{
+	for(int i=0; i<n; i++){
+		for(int j=0; j<64000;j++)
+			asm("nop");
+	}
+}
+void initialize_onboard_LED(){
+	//LD2 is PA5 the on-board GREEN LED
+	RCC ->AHBENR |= RCC_AHBENR_GPIOAEN;
+
+	GPIOA ->MODER |= GPIO_MODER_MODER5_0;
+	GPIOA ->MODER &= ~GPIO_MODER_MODER5_1;
+	GPIOA ->OTYPER &= ~GPIO_OTYPER_OT_5;
+	GPIOA ->OSPEEDR &= ~GPIO_OSPEEDR_OSPEEDR5_0;
+	GPIOA ->PUPDR &= ~GPIO_PUPDR_PUPDR5;
+}
+void blink_onboard_LED(int num, int duration){
+	for (int i=0; i<num; i++){
+		GPIOA->BSRR|= GPIO_BSRR_BS_5;	// Turn on LED ​ (set)
+		delay(duration);
+		GPIOA->BSRR|= GPIO_BSRR_BR_5;	// Turn off LED ​ (reset)
+		delay(duration);
+	}
+}
+
+#endif
+
+
+
+#ifdef UART_BLUETOOTH
+/*
+ * prints alphabets A-Z and a-z
+ * use cool term, default setting to observe
+ * Using differnt pins as PA2 and 3 are connected to USB to PC
+ */
+#include "main.h"
+
+//#define RX	(15)		//PA3, not used.
+#define TX	(9)		//PA9
+
+void configure_UART();
+void send_char(char c);
+void delay(int n);
+
+int main(){
+
+	configure_UART();
+
+	while(1){		//print uppper and lower case chars
+		for (int i=65; i<91; i++ ){
+			send_char(i);
+		}
+		send_char('\n');
+		delay (5);
+		for (int i=97; i<122; i++ ){
+			send_char(i);
+		}
+		send_char('\n');
+		delay (5);
+	}
+}
+
+void configure_UART(){
+
+	//set up PA2 as UART in TX mode
+	//enable GPIOA clock
+	RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+	GPIOA->MODER&= ~GPIO_MODER_MODER9_0;
+	GPIOA->MODER|= GPIO_MODER_MODER9_1;		//set to 10 as Alt function
+	GPIOA->AFR[1] &= ~GPIO_AFRH_AFSEL9_Msk;			//clear field for PA9 in AFH
+	GPIOA->AFR[1] |= (1<< GPIO_AFRH_AFSEL9_Pos);					//set to alt 1 in pos 4
+
+
+	//configure for Tx:  9600, 8N1
+	//turn on the UART clock
+	RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
+
+	//set baud rate 9600
+	int USARTDIV=0x341; //8000000/(9600);		//0x341
+	USART1->BRR=USARTDIV;
+	//set 8 bit
+	USART1->CR1 &=~USART_CR1_M; //clear both M0 and M1 in one step
+	//No parity
+	USART1->CR1 &=~USART_CR1_PCE;	//parity control disabled -no parity
+	//1 stop bit
+	USART1->CR2 &=~USART_CR2_STOP;	//clear both stop bits in one step
+
+	//enable transmitter
+	USART1->CR1 |=USART_CR1_TE;	//enable transmitter
+	USART1->CR1 |=USART_CR1_UE;  //enable UART
+
+
+}
+
+void send_char(char c){
+	//write char to TDR if TDR is empty
+	while (!(USART1->ISR & USART_ISR_TXE)){}  //wait while not empty
+	USART1->TDR = (0xFF & c);	//send the bottom 8 bits of c
+}
+
+void delay(int n)
+{
+	for(int i=0; i<n; i++){
+		for(int j=0; j<64000;j++)
+			asm("nop");
+	}
+}
+#endif
+

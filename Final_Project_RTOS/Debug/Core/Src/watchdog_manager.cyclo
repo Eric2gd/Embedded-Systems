@@ -1,0 +1,2 @@
+../Core/Src/watchdog_manager.c:3:6:Watchdog_Init	2
+../Core/Src/watchdog_manager.c:29:6:Watchdog_Refresh	1

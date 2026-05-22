@@ -1,0 +1,4 @@
+../Core/Src/RC.c:5:6:configure_TRANSMIT	1
+../Core/Src/RC.c:24:6:configure_RECEIVE	1
+../Core/Src/RC.c:43:6:send_char	2
+../Core/Src/RC.c:48:6:receive_char	2

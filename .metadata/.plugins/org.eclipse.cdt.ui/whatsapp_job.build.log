@@ -1,0 +1,10 @@
+19:54:57 **** Build of configuration Debug for project whatsapp_job ****
+make -j20 all 
+arm-none-eabi-size  whatsapp_job.elf 
+   text	   data	    bss	    dec	    hex	filename
+   8304	     12	   1708	  10024	   2728	whatsapp_job.elf
+Finished building: default.size.stdout
+ 
+
+19:54:58 Build Finished. 0 errors, 0 warnings. (took 200ms)
+

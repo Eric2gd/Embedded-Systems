@@ -1,0 +1,39 @@
+#ifndef LCD_H
+#define LCD_H
+
+// --- LCD Command Hex Codes ---
+#define CLEAR_MEMORY          0x01
+#define RESET_TO_HOME         0x02
+#define CURSOR_INCREMENT_MODE 0x06
+#define DISPLAYON_CURSOR_OFF  0x0C
+#define EIGHT_BIT_DATA        0x38
+#define GOTO_FIRST_LINE       0x80
+#define GOTO_SECOND_LINE      0xC0
+
+// --- Public Function Prototypes ---
+
+/**
+ * @brief Initializes the LCD for 8-bit mode, 2-line display.
+ * Must be called before any other LCD function.
+ */
+void lcd_init(void);
+
+/**
+ * @brief Clears the LCD display and returns the cursor to home.
+ */
+void lcd_clear(void);
+
+/**
+ * @brief Moves the cursor to a specified column and row.
+ * @param column The column to move to (0-15).
+ * @param row The row to move to (0 or 1).
+ */
+void lcd_gotoXY(unsigned char column, unsigned char row);
+
+/**
+ * @brief Prints a string to the LCD at the current cursor position.
+ * @param s Pointer to the null-terminated string.
+ */
+void lcd_print_string(char *s);
+
+#endif // LCD_H

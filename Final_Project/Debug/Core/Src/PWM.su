@@ -1,0 +1,5 @@
+../Core/Src/PWM.c:10:6:PWM_Init	8	static
+../Core/Src/PWM.c:116:6:PWM_LED	24	static
+../Core/Src/PWM.c:128:6:Buzzer_On	8	static
+../Core/Src/PWM.c:136:6:Buzzer_Off	8	static
+../Core/Src/PWM.c:146:6:Buzzer_Beep	24	static,ignoring_inline_asm
