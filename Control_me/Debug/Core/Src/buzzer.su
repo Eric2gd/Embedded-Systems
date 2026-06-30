@@ -1,7 +1,0 @@
-../Core/Src/buzzer.c:3:13:pin_out	16	static
-../Core/Src/buzzer.c:10:6:buzzer_setup	8	static
-../Core/Src/buzzer.c:16:6:buzzer_enable	8	static
-../Core/Src/buzzer.c:17:6:buzzer_disable	8	static
-../Core/Src/buzzer.c:19:6:buzzer_pulse	8	static
-../Core/Src/buzzer.c:26:6:buzzer_pattern	8	static
-../Core/Src/buzzer.c:37:6:delay_ms	24	static

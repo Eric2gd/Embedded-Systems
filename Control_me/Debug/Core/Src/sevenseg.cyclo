@@ -1,3 +1,0 @@
-../Core/Src/sevenseg.c:26:13:set_pin	2
-../Core/Src/sevenseg.c:33:6:sevenseg_setup	1
-../Core/Src/sevenseg.c:61:6:sevenseg_display_char	13

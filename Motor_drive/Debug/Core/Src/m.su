@@ -1,9 +1,0 @@
-../Core/Src/m.c:6:13:config_pin	16	static
-../Core/Src/m.c:20:6:motor_init	8	static
-../Core/Src/m.c:47:6:motor_forward	8	static
-../Core/Src/m.c:62:6:motor_reverse	8	static
-../Core/Src/m.c:77:6:motor_stop	8	static
-../Core/Src/m.c:93:6:motor_left	8	static
-../Core/Src/m.c:109:6:motor_right	8	static
-../Core/Src/m.c:125:6:motor_spin	8	static
-../Core/Src/m.c:140:6:delay_ms	24	static,ignoring_inline_asm

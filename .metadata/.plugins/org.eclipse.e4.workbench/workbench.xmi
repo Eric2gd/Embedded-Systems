@@ -69,8 +69,9 @@
           <tags>persp.newWizSC:com.st.stm32cube.ide.cmake.newwizard</tags>
           <tags>persp.viewSC:com.st.stm32cube.ide.mcu.cyclomaticcomplexity.view</tags>
           <tags>persp.viewSC:com.st.stm32cube.ide.mcu.sfrview</tags>
-          <children xsi:type="basic:PartSashContainer" xmi:id="_6cTshT9wEfG38oh7CRCQug" selectedElement="_6cTsij9wEfG38oh7CRCQug" horizontal="true">
+          <children xsi:type="basic:PartSashContainer" xmi:id="_6cTshT9wEfG38oh7CRCQug" selectedElement="_6cTshj9wEfG38oh7CRCQug" horizontal="true">
             <children xsi:type="basic:PartStack" xmi:id="_6cTshj9wEfG38oh7CRCQug" elementId="topLeft" containerData="3232" selectedElement="_6cTshz9wEfG38oh7CRCQug">
+              <tags>active</tags>
               <children xsi:type="advanced:Placeholder" xmi:id="_6cTshz9wEfG38oh7CRCQug" elementId="org.eclipse.ui.navigator.ProjectExplorer" ref="_6ciWDD9wEfG38oh7CRCQug" closeable="true">
                 <tags>View</tags>
                 <tags>categoryTag:General</tags>
@@ -163,7 +164,7 @@
           <tags>persp.newWizSC:com.st.stm32cube.common.projectcreation.ui.stm32projectwizard</tags>
           <tags>persp.newWizSC:com.st.stm32cube.common.projectcreation.ui.stm32projectfromiocwizard</tags>
           <tags>persp.newWizSC:com.st.stm32cube.ide.cmake.newwizard</tags>
-          <children xsi:type="basic:PartSashContainer" xmi:id="_6cUTkT9wEfG38oh7CRCQug" selectedElement="_6cUTlD9wEfG38oh7CRCQug" horizontal="true">
+          <children xsi:type="basic:PartSashContainer" xmi:id="_6cUTkT9wEfG38oh7CRCQug" selectedElement="_6cUTkj9wEfG38oh7CRCQug" horizontal="true">
             <children xsi:type="basic:PartStack" xmi:id="_6cUTkj9wEfG38oh7CRCQug" elementId="left" containerData="1789" selectedElement="_6cUTkz9wEfG38oh7CRCQug">
               <children xsi:type="advanced:Placeholder" xmi:id="_6cUTkz9wEfG38oh7CRCQug" elementId="org.eclipse.ui.navigator.ProjectExplorer" ref="_6ciWDD9wEfG38oh7CRCQug" closeable="true">
                 <tags>View</tags>
@@ -406,14 +407,11 @@
       <children xsi:type="basic:PartStack" xmi:id="_6cgg2D9wEfG38oh7CRCQug" elementId="org.eclipse.e4.primaryDataStack" selectedElement="_6cgg2T9wEfG38oh7CRCQug">
         <tags>EditorStack</tags>
         <tags>org.eclipse.e4.primaryDataStack</tags>
-        <tags>active</tags>
         <children xsi:type="basic:Part" xmi:id="_6cgg2T9wEfG38oh7CRCQug" elementId="org.eclipse.e4.ui.compatibility.editor" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityEditor" label="main.c" iconURI="platform:/plugin/org.eclipse.cdt.ui/icons/obj16/c_file_obj.gif" closeable="true">
-          <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;editor id=&quot;org.eclipse.cdt.ui.editor.CEditor&quot; name=&quot;main.c&quot; partName=&quot;main.c&quot; title=&quot;main.c&quot; tooltip=&quot;Capstone_Control/Core/Src/main.c&quot;>&#xD;&#xA;&lt;input factoryID=&quot;org.eclipse.ui.part.FileEditorInputFactory&quot; path=&quot;/Capstone_Control/Core/Src/main.c&quot;/>&#xD;&#xA;&lt;editorState selectionHorizontalPixel=&quot;0&quot; selectionLength=&quot;0&quot; selectionOffset=&quot;5491&quot; selectionTopPixel=&quot;2681&quot;/>&#xD;&#xA;&lt;/editor>"/>
+          <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;editor id=&quot;org.eclipse.cdt.ui.editor.CEditor&quot; name=&quot;main.c&quot; partName=&quot;main.c&quot; title=&quot;main.c&quot; tooltip=&quot;Capstone_Control/Core/Src/main.c&quot;>&#xD;&#xA;&lt;input factoryID=&quot;org.eclipse.ui.part.FileEditorInputFactory&quot; path=&quot;/Capstone_Control/Core/Src/main.c&quot;/>&#xD;&#xA;&lt;editorState selectionHorizontalPixel=&quot;0&quot; selectionLength=&quot;0&quot; selectionOffset=&quot;5491&quot; selectionTopPixel=&quot;4404&quot;/>&#xD;&#xA;&lt;/editor>"/>
           <tags>Editor</tags>
           <tags>removeOnHide</tags>
           <tags>org.eclipse.cdt.ui.editor.CEditor</tags>
-          <tags>active</tags>
-          <tags>activeOnClose</tags>
         </children>
         <children xsi:type="basic:Part" xmi:id="_6cgg2j9wEfG38oh7CRCQug" elementId="org.eclipse.e4.ui.compatibility.editor" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityEditor" label="CAPSTONE_BM.ioc" iconURI="platform:/plugin/com.st.stm32cube.common.mx/icons/MicroXplorer.png" closeable="true">
           <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;editor id=&quot;com.st.stm32cube.common.mx.startCubeMx&quot; name=&quot;CAPSTONE_BM.ioc&quot; partName=&quot;CAPSTONE_BM.ioc&quot; title=&quot;CAPSTONE_BM.ioc&quot; tooltip=&quot;Device Configuration Tool&quot;>&#xD;&#xA;&lt;input factoryID=&quot;org.eclipse.ui.part.FileEditorInputFactory&quot; path=&quot;/CAPSTONE_BM/CAPSTONE_BM.ioc&quot;/>&#xD;&#xA;&lt;/editor>"/>
@@ -513,6 +511,8 @@
       <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;view CommonNavigator.LINKING_ENABLED=&quot;0&quot; org.eclipse.cdt.ui.cview.groupincludes=&quot;false&quot; org.eclipse.cdt.ui.cview.groupmacros=&quot;false&quot; org.eclipse.cdt.ui.editor.CUChildren=&quot;true&quot; org.eclipse.ui.navigator.resources.workingSets.showTopLevelWorkingSets=&quot;0&quot;>&#xD;&#xA;&lt;lastRecentlyUsedFilters/>&#xD;&#xA;&lt;/view>"/>
       <tags>View</tags>
       <tags>categoryTag:General</tags>
+      <tags>active</tags>
+      <tags>activeOnClose</tags>
       <menus xmi:id="_6ciWDT9wEfG38oh7CRCQug" elementId="org.eclipse.ui.navigator.ProjectExplorer">
         <tags>ViewMenu</tags>
         <tags>menuContribution:menu</tags>
@@ -816,7 +816,7 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cmAYD9wEfG38oh7CRCQug" elementId="org.eclipse.ui.workbench.file">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_Chcz8D_7EfGAdMwPMGjTVg" elementId="print" visible="false" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/print_edit.png" tooltip="Print" command="_6c5ieD9wEfG38oh7CRCQug"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_rIv4kHSGEfGD3q6c4NeYKQ" elementId="print" visible="false" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/print_edit.png" tooltip="Print" command="_6c5ieD9wEfG38oh7CRCQug"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cmAcD9wEfG38oh7CRCQug" elementId="group.edit" toBeRendered="false">
         <tags>toolbarSeparator</tags>
@@ -824,8 +824,8 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cmAcj9wEfG38oh7CRCQug" elementId="org.eclipse.ui.workbench.edit">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_ChdbAj_7EfGAdMwPMGjTVg" elementId="undo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/undo_edit.png" tooltip="Undo" enabled="false" command="_6c5iZj9wEfG38oh7CRCQug"/>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_CheCED_7EfGAdMwPMGjTVg" elementId="redo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/redo_edit.png" tooltip="Redo" enabled="false" command="_6c6wnj9wEfG38oh7CRCQug"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_rIwfpXSGEfGD3q6c4NeYKQ" elementId="undo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/undo_edit.png" tooltip="Undo" enabled="false" command="_6c5iZj9wEfG38oh7CRCQug"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_rIxGsHSGEfGD3q6c4NeYKQ" elementId="redo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/redo_edit.png" tooltip="Redo" enabled="false" command="_6c6wnj9wEfG38oh7CRCQug"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cmAej9wEfG38oh7CRCQug" elementId="additions" toBeRendered="false">
         <tags>toolbarSeparator</tags>
@@ -849,7 +849,7 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cnOpj9wEfG38oh7CRCQug" elementId="org.eclipse.ui.workbench.navigate">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_ChepID_7EfGAdMwPMGjTVg" elementId="org.eclipse.ui.window.pinEditor" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/pin_editor.png" tooltip="Pin Editor" type="Check" command="_6c47jT9wEfG38oh7CRCQug"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_rIxtwHSGEfGD3q6c4NeYKQ" elementId="org.eclipse.ui.window.pinEditor" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/pin_editor.png" tooltip="Pin Editor" enabled="false" type="Check" command="_6c47jT9wEfG38oh7CRCQug"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_6cnOsz9wEfG38oh7CRCQug" elementId="org.eclipse.cdt.ui.editor.asm.AsmEditor" visible="false">
         <tags>Draggable</tags>

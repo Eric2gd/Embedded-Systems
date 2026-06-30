@@ -1,4 +1,0 @@
-../Core/Src/leds.c:3:13:pin_out	16	static
-../Core/Src/leds.c:10:6:leds_setup	8	static
-../Core/Src/leds.c:16:6:headlights_enable	8	static
-../Core/Src/leds.c:21:6:headlights_disable	8	static
